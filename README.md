@@ -12,6 +12,19 @@ answer messages and run the team from one secure admin dashboard.
 
 ---
 
+## Documentation
+
+| Guide | For |
+|---|---|
+| [Staff user guide](docs/user-guide.md) | Office staff and managers using the admin dashboard |
+| [Configuration](docs/configuration.md) | Every setting: database, email and alerts, address search, admin account, plans, business details |
+| [Deployment and operations](docs/deployment.md) | Building, going live, HTTPS, backups, updates, recovering a locked-out super admin |
+| [Architecture](docs/architecture.md) | How the system is built: components, data model, security, design decisions |
+| [Development](docs/development.md) | Running locally, project layout, tests, where to change things, troubleshooting |
+| [API reference](docs/api.md) | Every endpoint with request and response formats |
+
+---
+
 ## Contents
 
 - [What it does](#what-it-does)
@@ -261,6 +274,8 @@ pool and stores all tables in their own `astute` schema. **Do not move them to `
 
 ## Admin guide
 
+The full staff guide is in [docs/user-guide.md](docs/user-guide.md). The essentials:
+
 ### Roles
 
 | Role | Can do |
@@ -326,33 +341,10 @@ Every reply is saved under the message with the sender's name and time, so the t
 
 ## API reference
 
-**Public**
-
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/api/meta` | Plans, provinces and form options |
-| `POST` | `/api/applications` | Submit an application |
-| `POST` | `/api/contact` | Send a message or call-back request |
-
-**Admin** (session sign-in, CSRF token required for changes)
-
-| Method | Path | Purpose |
-|---|---|---|
-| `POST` | `/api/admin/login`, `/api/admin/logout` | Sign in / out |
-| `GET` `PATCH` | `/api/admin/me` | Your profile |
-| `POST` | `/api/admin/password` | Change your password |
-| `GET` | `/api/admin/stats` | Overview numbers |
-| `GET` `POST` | `/api/admin/applications` | List (`q`, `status`, `plan`, `period=month`, `page`) / capture |
-| `GET` | `/api/admin/applications.xlsx` | Excel export (same filters) |
-| `GET` `PATCH` `DELETE` | `/api/admin/applications/{id}` | View / review / delete |
-| `GET` | `/api/admin/messages` | Messages and replies |
-| `PATCH` `DELETE` | `/api/admin/messages/{id}` | Mark read / delete |
-| `POST` | `/api/admin/messages/{id}/replies` | Record or send a reply |
-| `GET` `POST` | `/api/admin/users` | List / add users *(super admin)* |
-| `PATCH` `DELETE` | `/api/admin/users/{id}` | Edit, deactivate / delete *(super admin)* |
-| `POST` | `/api/admin/users/{id}/password` | Issue a new temporary password *(super admin)* |
-
-Validation errors return `422` with `{"error": "...", "errors": {"field.path": "message"}}`.
+See [docs/api.md](docs/api.md) for every endpoint, request bodies, and the error format. In short: public
+`/api/meta`, `/api/applications`, `/api/contact` and `/api/address/*`; everything under `/api/admin/` needs a signed-in
+session, and `/api/admin/users` needs a super admin. Changes need the CSRF token (`XSRF-TOKEN` cookie echoed as
+`X-XSRF-TOKEN`).
 
 ---
 

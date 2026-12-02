@@ -273,8 +273,10 @@ p { margin: 0 0 1em; }
   font-family: var(--font-display); font-weight: 600;
   font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.04; color: var(--heading); margin-bottom: 22px;
 }
+/* The gold gradient only paints inside the element's box, and the script's swashes (the tops of "C" and "D", the tail
+   of "y") reach outside it. Padding gives them room to be painted; the negative margins keep the spacing unchanged. */
 .hero__title em {
-  display: block; margin-top: .1em;
+  display: block; padding: .22em .35em .14em; margin: -.12em -.35em -.14em;
   font-family: var(--font-script); font-style: normal; font-weight: 400; font-size: 1.45em; line-height: 1.05; letter-spacing: 0;
   background: var(--gold-gradient-deep); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
