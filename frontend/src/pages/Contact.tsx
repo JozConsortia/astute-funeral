@@ -10,14 +10,13 @@ const SUBJECTS = ['General enquiry', 'New policy', 'Existing policy', 'Claims', 
 
 const empty = { name: '', email: '', phone: '', subject: SUBJECTS[0], message: '', website: '' };
 
-// Numbers and the address are not shown on the page; each tile names the action and links to it.
-const TILES: { label: string; title: string; href: string; icon: IconName; urgent?: boolean; whatsapp?: boolean; external?: boolean }[] = [
-  { label: 'Emergency 24/7', title: 'Call our 24/7 emergency & pick-up line', href: site.emergencyLink, icon: 'phone', urgent: true },
-  { label: 'Call office', title: 'Call the office', href: site.officeLink, icon: 'phone' },
-  { label: 'Call mobile', title: 'Call our mobile number', href: site.mobileLink, icon: 'phone' },
-  { label: 'WhatsApp', title: 'Chat to us on WhatsApp', href: site.whatsappLink, icon: 'whatsapp', whatsapp: true, external: true },
-  { label: 'Email', title: 'Send us an email', href: `mailto:${site.email}`, icon: 'mail' },
-  { label: 'Directions', title: 'Get directions to our office', href: mapLink, icon: 'pin', external: true },
+// Numbers and the address are not shown on the page; each row names the action, says when to use it, and links to it.
+const WAYS: { label: string; hint: string; href: string; icon: IconName; whatsapp?: boolean; external?: boolean }[] = [
+  { label: 'Call the office', hint: 'Policies, payments and claims, during office hours', href: site.officeLink, icon: 'phone' },
+  { label: 'Call our mobile', hint: 'When the office line is busy', href: site.mobileLink, icon: 'phone' },
+  { label: 'WhatsApp us', hint: 'Chat to us from your phone', href: site.whatsappLink, icon: 'whatsapp', whatsapp: true, external: true },
+  { label: 'Email us', hint: 'We reply within one working day', href: `mailto:${site.email}`, icon: 'mail' },
+  { label: 'Visit our office', hint: 'Get directions to us in Danville, Pretoria', href: mapLink, icon: 'pin', external: true },
 ];
 
 export function Contact() {
@@ -87,33 +86,56 @@ export function Contact() {
       </section>
 
       <section className="section section--tight">
-        <div className="container contact-layout">
-          <div className="contact-panel">
-            <h2 className="card__title">Reach us in one tap</h2>
-            <p className="muted">Choose how you would like to get hold of us.</p>
-            <ul className="contact-tiles">
-              {TILES.map((t) => (
-                <li key={t.label}>
+        <div className="container contact-grid">
+          {/* The emergency line comes first and stands apart: it is what a grieving family needs. */}
+          <aside className="contact-urgent" aria-labelledby="urgent-title">
+            <span className="contact-urgent__badge"><Icon name="clock" /> Day or night, every day</span>
+            <h2 className="contact-urgent__title" id="urgent-title">Someone has passed away?</h2>
+            <p>
+              Call our 24/7 emergency and pick-up line. We will come to you, take care of your loved one with dignity,
+              and guide you through every step.
+            </p>
+            <a className="btn btn--gold btn--lg btn--block contact-urgent__call" href={site.emergencyLink}>
+              <Icon name="phone" /> Call now, 24/7
+            </a>
+          </aside>
+
+          <div className="contact-ways">
+            <h2 className="contact-ways__title">Other ways to reach us</h2>
+            <ul className="contact-list">
+              {WAYS.map((w) => (
+                <li key={w.label}>
                   <a
-                    className={`contact-tile${t.urgent ? ' contact-tile--urgent' : ''}${t.whatsapp ? ' contact-tile--whatsapp' : ''}`}
-                    href={t.href}
-                    title={t.title}
-                    {...(t.external ? { target: '_blank', rel: 'noopener' } : {})}
+                    className={`contact-row${w.whatsapp ? ' contact-row--whatsapp' : ''}`}
+                    href={w.href}
+                    {...(w.external ? { target: '_blank', rel: 'noopener' } : {})}
                   >
-                    <span className="contact-tile__icon"><Icon name={t.icon} /></span>
-                    <span className="contact-tile__label">{t.label}</span>
+                    <span className="contact-row__icon"><Icon name={w.icon} /></span>
+                    <span className="contact-row__text">
+                      <strong>{w.label}</strong>
+                      <span>{w.hint}</span>
+                    </span>
+                    <span className="contact-row__go" aria-hidden="true">&rarr;</span>
                   </a>
                 </li>
               ))}
             </ul>
-            <p className="contact-panel__hours">
-              <Icon name="clock" /> Office hours: {site.hours}
-            </p>
-            <div className="contact-panel__message">
-              <p>Prefer to write to us? We usually reply within one working day.</p>
-              <button className="btn btn--gold btn--lg" type="button" onClick={openForm}>
-                <Icon name="mail" /> Send us a message
-              </button>
+
+            <div className="contact-cards">
+              <div className="contact-card">
+                <h3 className="contact-card__title"><Icon name="clock" /> Office hours</h3>
+                <ul className="contact-hours">
+                  {site.hoursLines.map((line) => <li key={line}>{line}</li>)}
+                  <li className="contact-hours__urgent">Emergencies: 24 hours, every day</li>
+                </ul>
+              </div>
+              <div className="contact-card">
+                <h3 className="contact-card__title"><Icon name="mail" /> Prefer to write?</h3>
+                <p>Send us a message and we&rsquo;ll reply within one working day.</p>
+                <button className="btn btn--outline btn--block" type="button" onClick={openForm}>
+                  Send us a message
+                </button>
+              </div>
             </div>
           </div>
 

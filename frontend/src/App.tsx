@@ -17,6 +17,7 @@ const Applications = lazy(() => import('./admin/Applications').then((m) => ({ de
 const Capture = lazy(() => import('./admin/Capture').then((m) => ({ default: m.Capture })));
 const Messages = lazy(() => import('./admin/Messages').then((m) => ({ default: m.Messages })));
 const Settings = lazy(() => import('./admin/Settings').then((m) => ({ default: m.Settings })));
+const AdminNotFound = lazy(() => import('./admin/AdminNotFound').then((m) => ({ default: m.AdminNotFound })));
 const Users = lazy(() => import('./admin/Users').then((m) => ({ default: m.Users })));
 
 export function App() {
@@ -40,6 +41,7 @@ export function App() {
           <Route path="messages" element={<Messages />} />
           <Route path="users" element={<Users />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="*" element={<AdminNotFound />} />
         </Route>
       </Routes>
     </Suspense>

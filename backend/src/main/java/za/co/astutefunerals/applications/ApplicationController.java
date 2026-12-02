@@ -1,5 +1,6 @@
 package za.co.astutefunerals.applications;
 
+import java.time.Clock;
 import java.time.LocalDate;
 
 import org.springframework.http.HttpHeaders;
@@ -34,9 +35,12 @@ public class ApplicationController {
 
 	private final AdminDirectory directory;
 
-	public ApplicationController(ApplicationService service, AdminDirectory directory) {
+	private final Clock clock;
+
+	public ApplicationController(ApplicationService service, AdminDirectory directory, Clock clock) {
 		this.service = service;
 		this.directory = directory;
+		this.clock = clock;
 	}
 
 	// ---------------------------------------------------------------- public
@@ -71,7 +75,7 @@ public class ApplicationController {
 		byte[] xlsx = ExcelExporter.toXlsx(service.searchAll(Filter.of(q, status, plan, period)));
 		return ResponseEntity.ok()
 			.header(HttpHeaders.CONTENT_DISPOSITION,
-					"attachment; filename=\"applications-" + LocalDate.now() + ".xlsx\"")
+					"attachment; filename=\"applications-" + LocalDate.now(clock) + ".xlsx\"") // SA date
 			.contentType(MediaType.parseMediaType(ExcelExporter.CONTENT_TYPE))
 			.body(xlsx);
 	}

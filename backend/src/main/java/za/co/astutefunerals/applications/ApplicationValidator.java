@@ -61,7 +61,8 @@ public class ApplicationValidator {
 			errors.put("dateOfBirth", "The main member must be at least 18 years old.");
 		}
 
-		String title = Catalog.TITLES.contains(req.title()) ? req.title() : "";
+		// (List.of(...).contains(null) throws, so check for a missing title first.)
+		String title = req.title() != null && Catalog.TITLES.contains(req.title()) ? req.title() : "";
 		String gender = Catalog.contains(Catalog.GENDERS, req.gender()) ? req.gender() : "";
 		if (gender.isEmpty()) {
 			errors.put("gender", "Please select a gender.");

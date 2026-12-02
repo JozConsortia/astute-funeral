@@ -196,7 +196,7 @@ function Footer() {
         <p>
           &copy; {new Date().getFullYear()} {site.name} &middot; <span className="script">{site.tagline}</span>
         </p>
-        <p>{site.fsp}</p>
+        {site.fsp && <p>{site.fsp}</p>}
       </div>
     </footer>
   );

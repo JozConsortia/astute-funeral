@@ -42,6 +42,9 @@ class AdminSeeder implements ApplicationRunner {
 	public void run(ApplicationArguments args) {
 		if (admins.count() > 0) {
 			admins.findAll().forEach(AdminUser::upgradeLegacyRow);
+			if (properties.admin().reset()) {
+				resetForgottenPassword();
+			}
 			return;
 		}
 		String username = properties.admin().username();
@@ -57,6 +60,29 @@ class AdminSeeder implements ApplicationRunner {
 		admin.setMustChangePassword(generated);
 		admins.save(admin);
 		log.info("Created super admin account '{}'", username);
+	}
+
+	/**
+	 * Recovery for a forgotten super admin password (ADMIN_RESET=true): only someone who can start the server can do
+	 * this. The account gets a new temporary password, is made an active super admin, and must choose its own
+	 * password at the next sign-in. Applications, messages and other users are untouched.
+	 */
+	private void resetForgottenPassword() {
+		String username = properties.admin().username();
+		String password = PasswordPolicy.generate();
+		AdminUser admin = admins.findByUsernameIgnoreCase(username).orElse(null);
+		if (admin == null) {
+			admin = new AdminUser(username, encoder.encode(password), "Super Administrator", null,
+					AdminRole.SUPER_ADMIN, Instant.now(clock));
+		}
+		admin.setPasswordHash(encoder.encode(password));
+		admin.setRole(AdminRole.SUPER_ADMIN);
+		admin.setActive(true);
+		admin.setMustChangePassword(true);
+		admins.save(admin);
+		log.warn("ADMIN_RESET is set - super admin '{}' has a new temporary password: '{}'. Sign in at /admin and "
+				+ "choose your own password, then remove ADMIN_RESET so the next restart doesn't reset it again.",
+				admin.getUsername(), password);
 	}
 
 }

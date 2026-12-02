@@ -75,7 +75,8 @@ class PhotonSearch implements AddressProvider {
 			Map<String, Suggestion> unique = new LinkedHashMap<>();
 			for (Feature feature : response.features()) {
 				Properties p = feature.properties();
-				if (p == null || !"ZA".equalsIgnoreCase(p.countryCode()) || !USEFUL_TYPES.contains(p.type())) {
+				if (p == null || p.type() == null || !"ZA".equalsIgnoreCase(p.countryCode())
+						|| !USEFUL_TYPES.contains(p.type())) {
 					continue;
 				}
 				Suggestion s = toSuggestion(p, typedNumber);

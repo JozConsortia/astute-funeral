@@ -8,12 +8,14 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
@@ -58,8 +60,19 @@ public class ApiExceptionHandler {
 		return ResponseEntity.badRequest().body(new ErrorBody("Invalid request.", Map.of()));
 	}
 
+	/** A wrong value in the address, e.g. /api/admin/applications/abc or ?page=abc. */
+	@ExceptionHandler(TypeMismatchException.class)
+	ResponseEntity<ErrorBody> typeMismatch(TypeMismatchException ex) {
+		return ResponseEntity.badRequest().body(new ErrorBody("Invalid request.", Map.of()));
+	}
+
 	@ExceptionHandler(Exception.class)
 	ResponseEntity<ErrorBody> unexpected(Exception ex) {
+		// Spring's own request errors (wrong method, unsupported content type, missing parameter) carry their status:
+		// they are the caller's mistake, not a server fault.
+		if (ex instanceof ErrorResponse spring && spring.getStatusCode().is4xxClientError()) {
+			return ResponseEntity.status(spring.getStatusCode()).body(new ErrorBody("Invalid request.", Map.of()));
+		}
 		log.error("Unhandled error", ex);
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 			.body(new ErrorBody("Something went wrong. Please try again.", Map.of()));

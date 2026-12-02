@@ -96,11 +96,13 @@ export function AdminLayout() {
   }
 
   const isSuper = me.role === 'SUPER_ADMIN';
+  // "/admin/" counts as "/admin"; any other unknown address shows the not-found page.
+  const title = TITLES[pathname.replace(/(.)\/$/, '$1')] ?? 'Page not found';
   const context: AdminContext = { me, isSuper, setMe, meta, toast, openApplication: setOpenId, refreshKey, refresh, setUnread };
 
   return (
     <div className="admin-shell">
-      <Seo title={`${TITLES[pathname] ?? 'Admin'} | ${site.name} Admin`} description="Administrator area" path={pathname} noindex />
+      <Seo title={`${title} | ${site.name} Admin`} description="Administrator area" path={pathname} noindex />
 
       <aside className={`admin-sidebar${sidebarOpen ? ' is-open' : ''}`}>
         <Link className="brand" to="/admin">
@@ -134,7 +136,7 @@ export function AdminLayout() {
           <button className="nav-toggle admin-topbar__toggle" type="button" aria-label="Open menu" onClick={() => setSidebarOpen(true)}>
             <span className="nav-toggle__bar" />
           </button>
-          <h1 className="admin-topbar__title">{TITLES[pathname] ?? 'Admin'}</h1>
+          <h1 className="admin-topbar__title">{title}</h1>
           <Link className="btn btn--gold btn--sm" to="/admin/capture">+ New applicant</Link>
         </header>
         <div className="admin-content">

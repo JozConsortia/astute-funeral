@@ -47,6 +47,9 @@ app:
     # First (super) admin account, created on first start. Change the password in Admin > Settings.
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:}
+    # Forgotten the super admin password? Start once with ADMIN_RESET=true: the account above gets a new temporary
+    # password, printed in the log, and is made an active super admin again. Remove it again afterwards.
+    reset: ${ADMIN_RESET:false}
   # Funeral plans offered on the website. max-children / max-extended limit
   # how many dependants of each kind an applicant may add.
   plans:

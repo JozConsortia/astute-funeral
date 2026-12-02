@@ -8,7 +8,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("app")
 public record AppProperties(String siteUrl, Admin admin, List<Plan> plans) {
 
-	public record Admin(String username, String password) {
+	/** reset: on start-up, give this account a new temporary password (for a forgotten super admin password). */
+	public record Admin(String username, String password, boolean reset) {
 	}
 
 	public record Plan(String id, String name, int cover, int premium, boolean spouse, int maxChildren,

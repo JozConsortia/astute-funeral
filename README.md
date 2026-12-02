@@ -236,7 +236,8 @@ Production checklist:
 - [ ] Set `SITE_URL` and `VITE_SITE_URL` to the real domain.
 - [ ] Set up **regular backups** of the database.
 - [ ] Fill in email settings if you want replies sent from the server.
-- [ ] Update the FSP number in [`frontend/src/config/site.ts`](frontend/src/config/site.ts) (it is a placeholder).
+- [ ] Fill in `fspNumber` in [`frontend/src/config/site.ts`](frontend/src/config/site.ts). The "Authorised Financial
+      Services Provider" line in the footer and on printed applications stays hidden until you do.
 - [ ] Submit `https://your-domain/sitemap.xml` in Google Search Console.
 
 ### Using Supabase (PostgreSQL)

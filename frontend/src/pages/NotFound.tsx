@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { ErrorPage } from '../components/ErrorPage';
 import { Seo } from '../components/Seo';
 import { site } from '../config/site';
 
@@ -7,14 +8,12 @@ export function NotFound() {
   return (
     <>
       <Seo title={`Page not found | ${site.name}`} description="The page you are looking for could not be found." path={pathname} noindex />
-      <section className="page-hero page-hero--full">
-        <div className="container">
-          <p className="eyebrow">Error 404</p>
-          <h1 className="page-hero__title">We couldn't find that page</h1>
-          <p className="page-hero__lead">The page may have moved or no longer exists.</p>
-          <p><Link className="btn btn--gold" to="/">Back to home</Link></p>
-        </div>
-      </section>
+      <ErrorPage
+        code="404"
+        title="We couldn't find that page"
+        message={<p>The page may have moved, or the address may have a small typing mistake. Let us help you find your way.</p>}
+        actions={<a className="btn btn--gold btn--lg" href="/">Back to home</a>}
+      />
     </>
   );
 }

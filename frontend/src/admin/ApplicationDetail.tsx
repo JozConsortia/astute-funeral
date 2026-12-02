@@ -110,7 +110,7 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
           <span>{fullAddress}</span>
           <span>Office {site.office} · 24/7 emergency {site.emergency}</span>
           <span>{site.email}</span>
-          <span>{site.fsp}</span>
+          {site.fsp && <span>{site.fsp}</span>}
         </div>
       </div>
       <div className="modal__head">

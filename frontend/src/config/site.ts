@@ -7,6 +7,12 @@ const office = '012 753 7710';
 const mobile = '083 771 1303';
 const emergency = '+27 67 073 5351';
 
+/**
+ * Your FSP licence number, e.g. '12345'. The "Authorised Financial Services Provider" line in the footer and on printed
+ * applications stays hidden until it is filled in, so no placeholder number is ever shown.
+ */
+const fspNumber = '';
+
 export const site = {
   name: 'Astute Funerals',
   tagline: 'Class in Dignity',
@@ -27,7 +33,7 @@ export const site = {
   postalCode: '0183',
   hoursLines: ['Mon – Fri 08:00 – 17:00', 'Sat 08:00 – 13:00'],
   hours: 'Mon – Fri 08:00 – 17:00 · Sat 08:00 – 13:00',
-  fsp: 'Authorised Financial Services Provider · FSP No. 00000',
+  fsp: fspNumber ? `Authorised Financial Services Provider · FSP No. ${fspNumber}` : '',
 } as const;
 
 export const fullAddress = `${site.street}, ${site.suburb}, ${site.city}, ${site.postalCode}`;

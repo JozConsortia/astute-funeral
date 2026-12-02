@@ -469,7 +469,7 @@ tr.is-inactive td { opacity: .6; }
 @media (max-width: 560px) {
   .composer__send .btn { flex: 1 1 100%; }
   .message__buttons { width: 100%; }
-  .message__buttons .btn { flex: 1; }
+  .message__buttons .btn { flex: 1 1 auto; white-space: nowrap; } /* "Mark unread" on one line */
 }
 .row-actions { flex-wrap: nowrap; }
 .row-actions .btn { white-space: nowrap; }
