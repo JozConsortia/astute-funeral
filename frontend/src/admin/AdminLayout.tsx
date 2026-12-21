@@ -22,9 +22,6 @@ const NAV = [
   { to: '/admin/settings', label: 'My account', icon: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></> },
 ];
 
-const DESKTOP = '(min-width: 961px)';
-const COLLAPSED_KEY = 'admin-sidebar-collapsed';
-
 const TITLES: Record<string, string> = {
   '/admin': 'Overview',
   '/admin/applications': 'Applications',
@@ -39,10 +36,8 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [me, setMe] = useState<Me | null>(null);
-  // Phone and tablet: the sidebar slides over the page. Desktop: it can be slid away so the page uses the full width.
+  // The menu slides in over the page; clicking beside it, pressing Escape or choosing a page closes it.
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === '1');
-  const [isDesktop, setIsDesktop] = useState(() => matchMedia(DESKTOP).matches);
   const [unread, setUnread] = useState(0);
   const [openId, setOpenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -74,16 +69,7 @@ export function AdminLayout() {
 
   useEffect(() => setSidebarOpen(false), [pathname]);
 
-  useEffect(() => {
-    const query = matchMedia(DESKTOP);
-    const change = () => setIsDesktop(query.matches);
-    query.addEventListener('change', change);
-    return () => query.removeEventListener('change', change);
-  }, []);
-
-  useEffect(() => localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0'), [collapsed]);
-
-  // Escape closes the sliding menu on small screens.
+  // Escape closes the menu.
   useEffect(() => {
     if (!sidebarOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSidebarOpen(false);
@@ -122,14 +108,12 @@ export function AdminLayout() {
   // "/admin/" counts as "/admin"; any other unknown address shows the not-found page.
   const title = TITLES[pathname.replace(/(.)\/$/, '$1')] ?? 'Page not found';
   const context: AdminContext = { me, isSuper, setMe, meta, toast, openApplication: setOpenId, refreshKey, refresh, setUnread };
-  const menuShown = isDesktop ? !collapsed : sidebarOpen;
-  const toggleMenu = () => (isDesktop ? setCollapsed((c) => !c) : setSidebarOpen((o) => !o));
 
   return (
-    <div className={`admin-shell${collapsed ? ' is-collapsed' : ''}`}>
+    <div className="admin-shell">
       <Seo title={`${title} | ${site.name} Admin`} description="Administrator area" path={pathname} noindex />
 
-      <aside id="admin-sidebar" className={`admin-sidebar${sidebarOpen ? ' is-open' : ''}`} inert={!menuShown}>
+      <aside id="admin-sidebar" className={`admin-sidebar${sidebarOpen ? ' is-open' : ''}`} inert={!sidebarOpen}>
         <Link className="brand" to="/admin">
           <Brand tagline="Admin portal" />
         </Link>
@@ -161,10 +145,10 @@ export function AdminLayout() {
           <button
             className="nav-toggle admin-topbar__toggle"
             type="button"
-            aria-label={menuShown ? 'Hide menu' : 'Show menu'}
-            aria-expanded={menuShown}
+            aria-label="Open menu"
+            aria-expanded={sidebarOpen}
             aria-controls="admin-sidebar"
-            onClick={toggleMenu}
+            onClick={() => setSidebarOpen(true)}
           >
             <span className="nav-toggle__bar" />
           </button>

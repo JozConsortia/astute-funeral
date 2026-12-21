@@ -33,15 +33,17 @@
 /* ---------- shell ---------- */
 
 .admin { background: var(--surface-2); --card-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 20px rgba(60, 45, 10, .05); }
-.admin-shell { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 100vh; }
+.admin-shell { min-height: 100vh; }
 
-/* On desktop the menu button slides the sidebar out to the left, and the page takes the full width. */
+/* The pages always use the full width. The menu button slides the sidebar in over the page; clicking beside it
+   (on the dimmed backdrop) closes it again. */
 .admin-sidebar {
-  position: sticky; top: 0; height: 100vh; width: 260px; display: flex; flex-direction: column; gap: 28px;
-  padding: 24px 16px; background: var(--black); border-right: 1px solid var(--line);
-  overflow-y: auto; transition: margin-left .3s ease, visibility .3s;
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: min(280px, 85vw);
+  display: flex; flex-direction: column; gap: 28px;
+  padding: 24px 16px; background: var(--black); border-right: 1px solid var(--line); overflow-y: auto;
+  visibility: hidden; transform: translateX(-100%); transition: transform .3s ease, visibility .3s;
 }
-.admin-shell.is-collapsed .admin-sidebar { margin-left: -260px; visibility: hidden; }
+.admin-sidebar.is-open { visibility: visible; transform: none; box-shadow: var(--shadow); }
 .admin-sidebar .brand { padding: 0 8px; }
 .admin-sidebar .brand__mark { width: 70px; }
 .admin-sidebar .brand__name { font-size: 1.02rem; }
@@ -72,16 +74,12 @@
   border-bottom: 1px solid var(--line-soft); box-shadow: 0 1px 0 rgba(224, 180, 60, .25), 0 4px 18px rgba(0, 0, 0, .04);
 }
 .admin-topbar__toggle { display: block; flex: none; }
+/* Hidden while the menu is open (the menu covers it), so it never turns into a close button. */
+.admin-topbar__toggle[aria-expanded='true'] { visibility: hidden; }
 .admin-topbar__title { flex: 1; margin: 0; font-family: var(--font-display); font-size: 1.45rem; color: var(--heading); }
 .admin-content { padding: clamp(16px, 3vw, 32px); }
 
 @media (max-width: 960px) {
-  .admin-shell { grid-template-columns: 1fr; }
-  .admin-sidebar, .admin-shell.is-collapsed .admin-sidebar {
-    position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: min(280px, 85vw); margin-left: 0;
-    visibility: hidden; transform: translateX(-100%); transition: transform .3s ease, visibility .3s;
-  }
-  .admin-sidebar.is-open, .admin-shell.is-collapsed .admin-sidebar.is-open { visibility: visible; transform: none; box-shadow: var(--shadow); }
   .admin-topbar__title { font-size: 1.1rem; }
 }
 
