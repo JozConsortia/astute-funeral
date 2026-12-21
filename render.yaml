@@ -1,0 +1,37 @@
+# Render Blueprint: in Render choose New -> Blueprint and pick this repository. It creates one web service that
+# serves the public website, the admin dashboard (/admin) and the API. Values marked "sync: false" are asked for
+# when the Blueprint is created; they are secrets or depend on your accounts, so they are not stored here.
+services:
+  - type: web
+    name: astute-funerals
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: main
+    # Frankfurt is the closest Render region to South Africa. Create the Supabase project in Frankfurt (eu-central-1)
+    # too, so every database call stays short.
+    region: frankfurt
+    # A paid plan: the free plan sleeps when idle, and the first visitor then waits about a minute.
+    plan: starter
+    healthCheckPath: /api/meta
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: supabase
+      - key: COOKIE_SECURE
+        value: "true"
+      # Supabase dashboard -> Connect -> Session pooler (port 5432):
+      #   jdbc:postgresql://aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME # postgres.<project-ref>
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Password for the first admin account (username "admin"). You are asked to change it at first sign-in.
+      - key: ADMIN_PASSWORD
+        sync: false
+      # The public address, e.g. https://astute-funerals.onrender.com, or your own domain once it is connected.
+      - key: SITE_URL
+        sync: false
+      # The same address; used when the website is built.
+      - key: VITE_SITE_URL
+        sync: false
