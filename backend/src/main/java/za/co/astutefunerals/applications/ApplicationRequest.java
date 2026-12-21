@@ -10,6 +10,11 @@ public record ApplicationRequest(String plan, String title, String firstName, St
 		String dateOfBirth, String gender, String maritalStatus, String phone, String altPhone, String email,
 		String address, String city, String province, String postalCode, List<DependantRequest> dependants,
 		BeneficiaryRequest beneficiary, String paymentMethod, String debitDay, Boolean consent, Boolean declaration,
+		/**
+		 * The applicant's signature drawn on screen, as a PNG {@code data:} URL. Required online; staff capturing a
+		 * client who is not present leave it out and add the signature later.
+		 */
+		String signature,
 		/** Honeypot field - hidden from people, filled in by bots. */
 		String website) {
 

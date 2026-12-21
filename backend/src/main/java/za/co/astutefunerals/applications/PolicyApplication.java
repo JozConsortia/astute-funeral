@@ -22,6 +22,7 @@ import jakarta.persistence.Table;
 import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.ApplicationStatus;
 import za.co.astutefunerals.domain.PaymentMethod;
+import za.co.astutefunerals.domain.SignatureType;
 
 /** A funeral policy application, submitted online or captured by an admin. */
 @Entity
@@ -122,6 +123,30 @@ public class PolicyApplication {
 	@Column(length = 80)
 	private String lastUpdatedBy;
 
+	// Signature record (the image itself is an ApplicationSignature). All null while the signature is outstanding.
+
+	@Enumerated(EnumType.STRING)
+	@Column(length = 10)
+	private SignatureType signatureType;
+
+	/** The applicant's name as it stood when they signed. */
+	@Column(length = 125)
+	private String signedName;
+
+	private Instant signedAt;
+
+	/** IP address of the device the signature was drawn or uploaded on. */
+	@Column(length = 45)
+	private String signedIp;
+
+	/** Browser and device the signature was drawn or uploaded on. */
+	@Column(length = 255)
+	private String signedDevice;
+
+	/** Admin who recorded the signature (null when the applicant signed online themselves). */
+	@Column(length = 80)
+	private String signatureRecordedBy;
+
 	@Column(nullable = false)
 	private Instant createdAt;
 
@@ -172,6 +197,19 @@ public class PolicyApplication {
 		this.capturedBy = capturedBy;
 		this.createdAt = now;
 		this.updatedAt = now;
+	}
+
+	void sign(SignatureType type, Instant at, String ip, String device, String recordedBy) {
+		this.signatureType = type;
+		this.signedName = firstName + " " + lastName;
+		this.signedAt = at;
+		this.signedIp = ip;
+		this.signedDevice = device;
+		this.signatureRecordedBy = recordedBy;
+	}
+
+	public boolean isSigned() {
+		return signatureType != null;
 	}
 
 	void review(ApplicationStatus status, String notes, String updatedBy, Instant now) {
@@ -295,6 +333,30 @@ public class PolicyApplication {
 
 	public String getLastUpdatedBy() {
 		return lastUpdatedBy;
+	}
+
+	public SignatureType getSignatureType() {
+		return signatureType;
+	}
+
+	public String getSignedName() {
+		return signedName;
+	}
+
+	public Instant getSignedAt() {
+		return signedAt;
+	}
+
+	public String getSignedIp() {
+		return signedIp;
+	}
+
+	public String getSignedDevice() {
+		return signedDevice;
+	}
+
+	public String getSignatureRecordedBy() {
+		return signatureRecordedBy;
 	}
 
 	public Instant getCreatedAt() {

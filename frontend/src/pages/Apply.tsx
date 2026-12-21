@@ -11,7 +11,7 @@ export function Apply() {
     <>
       <Seo
         title={`Apply for Funeral Cover Online | ${site.name}`}
-        description="Apply for a funeral policy online in minutes. Choose a single, family or extended family plan and add your dependants and beneficiary."
+        description="Apply for a funeral policy online in minutes. Choose a single, family or extended family plan, add your parents and nominate a beneficiary."
         path="/apply"
       />
 

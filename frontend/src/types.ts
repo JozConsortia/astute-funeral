@@ -75,6 +75,10 @@ export interface ApplicationInput {
   debitDay: string;
   consent: boolean;
   declaration: boolean;
+  /** The applicant's signature as a PNG data URL, or '' while unsigned. Never kept in the saved draft. */
+  signature: string;
+  /** Staff capture only: the client is not present and will sign later. Not sent to the server. */
+  signatureLater: boolean;
   /** Honeypot - must stay empty. */
   website: string;
 }
@@ -91,7 +95,10 @@ export interface ApplicationSummary {
   status: Status;
   source: Source;
   createdAt: string;
+  signed: boolean;
 }
+
+export type SignatureType = 'DRAWN' | 'PAPER';
 
 export interface ApplicationDetail extends ApplicationSummary {
   planId: string;
@@ -114,6 +121,12 @@ export interface ApplicationDetail extends ApplicationSummary {
   capturedBy: string | null;
   lastUpdatedBy: string | null;
   updatedAt: string;
+  signatureType: SignatureType | null;
+  signedName: string | null;
+  signedAt: string | null;
+  signedIp: string | null;
+  signedDevice: string | null;
+  signatureRecordedBy: string | null;
 }
 
 export interface PageResult<T> {

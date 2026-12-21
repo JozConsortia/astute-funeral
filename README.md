@@ -1,7 +1,7 @@
 # Astute Funerals — *Class in Dignity*
 
 A complete website and back-office system for **Astute Funerals**, a funeral services and funeral cover provider in
-Danville, Pretoria. Families can compare plans, apply for cover online and get help 24/7. Staff manage applications,
+Danville, Pretoria, serving families across Gauteng. Families can compare plans, apply for cover online and get help 24/7. Staff manage applications,
 answer messages and run the team from one secure admin dashboard.
 
 ![Java 21](https://img.shields.io/badge/Java-21-b07219)

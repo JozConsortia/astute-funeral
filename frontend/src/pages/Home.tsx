@@ -11,7 +11,7 @@ import { Unavailable } from '../components/Unavailable';
 const NEXT_STEPS = [
   {
     title: 'Call us, day or night',
-    text: `Phone ${site.emergency}. We come to you and take care of your loved one with dignity.`,
+    text: `Phone ${site.office}. We come to you and take care of your loved one with dignity.`,
   },
   {
     title: 'Have the death confirmed',
@@ -35,8 +35,8 @@ export function Home() {
   return (
     <>
       <Seo
-        title={`${site.name} | Funeral Services & Funeral Cover in Danville, Pretoria`}
-        description={`${site.name} - ${site.tagline}. Affordable funeral policies from R${minPremium} per month for you and your family, with 24/7 emergency pick-ups in Pretoria.`}
+        title={`${site.name} | Funeral Services & Funeral Cover in Gauteng`}
+        description={`${site.name} - ${site.tagline}. Affordable funeral policies from R${minPremium} per month for you and your family, with 24/7 emergency pick-ups across Gauteng.`}
         path="/"
       />
 
@@ -53,7 +53,7 @@ export function Home() {
             <article className="door door--urgent">
               <h2 className="door__title">Someone has passed away</h2>
               <p>We are here 24 hours a day. Call us now and we will guide you through every step.</p>
-              <a className="btn btn--gold btn--lg btn--block" href={site.emergencyLink}><Icon name="phone" /> Call {site.emergency}</a>
+              <a className="btn btn--gold btn--lg btn--block" href={site.officeLink}><Icon name="phone" /> Call {site.office}</a>
               <a className="door__link" href="#next-steps">What to do next &darr;</a>
             </article>
             <article className="door">

@@ -17,6 +17,7 @@ import za.co.astutefunerals.applications.ApplicationRequest.BeneficiaryRequest;
 import za.co.astutefunerals.applications.ApplicationRequest.DependantRequest;
 import za.co.astutefunerals.config.AppProperties;
 import za.co.astutefunerals.config.AppProperties.Plan;
+import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.Catalog;
 import za.co.astutefunerals.domain.Labelled;
 import za.co.astutefunerals.domain.PaymentMethod;
@@ -44,7 +45,17 @@ public class ApplicationValidator {
 		this.clock = clock;
 	}
 
+	/** A valid application and its signature (null when staff will add the signature later). */
+	public record Validated(PolicyApplication application, SignatureImage signature) {
+	}
+
+	/** Validates staff-captured data, where the signature is optional. */
 	public PolicyApplication validate(ApplicationRequest req) {
+		return validate(req, ApplicationSource.ADMIN).application();
+	}
+
+	/** Online applications must be signed; staff may capture a client who signs later. */
+	public Validated validate(ApplicationRequest req, ApplicationSource source) {
 		Map<String, String> errors = new LinkedHashMap<>();
 		LocalDate today = LocalDate.now(clock);
 
@@ -125,15 +136,26 @@ public class ApplicationValidator {
 			errors.put("declaration", "Please confirm the declaration.");
 		}
 
+		SignatureImage signature = null;
+		if (req.signature() != null && !req.signature().isBlank()) {
+			signature = SignatureImage.drawn(req.signature()).orElse(null);
+			if (signature == null) {
+				errors.put("signature", "We could not read the signature. Please clear the box and sign again.");
+			}
+		}
+		else if (source == ApplicationSource.WEBSITE) {
+			errors.put("signature", "Please sign in the box.");
+		}
+
 		if (!errors.isEmpty()) {
 			throw new ValidationException(errors);
 		}
 
-		return new PolicyApplication(
+		return new Validated(new PolicyApplication(
 				new PolicyApplication.PlanSnapshot(plan.id(), plan.name(), plan.cover(), plan.premium()),
 				new PolicyApplication.Applicant(title, firstName, lastName, idNumber, dateOfBirth, gender,
 						maritalStatus, phone, altPhone, email, address, city, province, postalCode),
-				dependants, beneficiary, paymentMethod, debitDay);
+				dependants, beneficiary, paymentMethod, debitDay), signature);
 	}
 
 	private List<Dependant> dependants(List<DependantRequest> input, LocalDate today, Map<String, String> errors) {

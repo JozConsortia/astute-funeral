@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CtaBand } from '../components/CtaBand';
 import { Icon, type IconName } from '../components/Icon';
 import { Reveal } from '../components/Reveal';
 import { Seo } from '../components/Seo';
-import { site } from '../config/site';
+import { Slideshow, type Slide } from '../components/Slideshow';
+import { mapLink, site } from '../config/site';
 
 const VALUES = [
   ['Dignity', 'We treat every family and every life with the utmost respect.'],
@@ -13,48 +15,124 @@ const VALUES = [
 ];
 
 const BENEFITS: { label: string; icon: IconName }[] = [
-  { label: 'Funeral arrangements & coffin', icon: 'heart' },
-  { label: 'Transport of the deceased', icon: 'car' },
+  { label: 'Funeral arrangements & document preparation', icon: 'heart' },
+  { label: 'Transport of the deceased and family', icon: 'car' },
   { label: 'Repatriation within South Africa', icon: 'pin' },
-  { label: 'Tent, chairs & catering', icon: 'tent' },
-  { label: 'Grocery benefit', icon: 'cart' },
   { label: 'Tombstone benefit', icon: 'tombstone' },
   { label: 'Memorial programmes', icon: 'book' },
-  { label: 'Cash payout to your beneficiary', icon: 'wallet' },
+  { label: 'Cash payout to your beneficiary (cash plans)', icon: 'wallet' },
 ];
+
+const SLIDES: Slide[] = [
+  {
+    label: 'About us',
+    content: (
+      <AboutSlide
+        art={<img className="medallion__emblem" src="/img/emblem.png" alt="" width={400} height={190} />}
+        eyebrow="About us"
+        title="Caring for families, honouring lives"
+        heading="h1"
+        script={site.tagline}
+        text="Every person deserves a dignified farewell, and every family deserves support without financial stress."
+      >
+        <Link className="btn btn--gold btn--lg" to="/apply">Apply for cover</Link>
+        <a className="btn btn--outline btn--lg" href="#our-story">Our story</a>
+      </AboutSlide>
+    ),
+  },
+  {
+    label: 'Here day and night',
+    content: (
+      <AboutSlide
+        art={<><span className="medallion__big">24/7</span><span className="medallion__small">Pick-ups</span></>}
+        eyebrow="Always here"
+        title="Here for you"
+        text="When a loved one passes and you choose us to serve you, the journey of remembrance and planning a farewell begins. We come to you, care for your loved one with dignity and guide your family through every step."
+      >
+        <a className="btn btn--gold btn--lg" href={site.officeLink}><Icon name="phone" /> Call {site.office}</a>
+        <Link className="btn btn--outline btn--lg" to="/contact">Other ways to reach us</Link>
+      </AboutSlide>
+    ),
+  },
+  {
+    label: 'Claims paid in 48 hours',
+    content: (
+      <AboutSlide
+        art={<><span className="medallion__big">48h</span><span className="medallion__small">Claims paid</span></>}
+        eyebrow="Cover you can count on"
+        title="Claims paid within 48 hours"
+        text="Simple plans with no medical examinations, and fast payouts when your family needs them most."
+      >
+        <Link className="btn btn--gold btn--lg" to="/get-covered">See our plans</Link>
+        <Link className="btn btn--outline btn--lg" to="/apply">Apply online</Link>
+      </AboutSlide>
+    ),
+  },
+  {
+    label: 'Visit us in Danville',
+    content: (
+      <AboutSlide
+        art={<><Icon name="pin" /><span className="medallion__small">Danville, Pretoria</span></>}
+        eyebrow="A local team"
+        title="Visit us in Danville"
+        text={`Find us at ${site.street}, ${site.suburb}. Open ${site.hours}.`}
+      >
+        <a className="btn btn--gold btn--lg" href={mapLink} target="_blank" rel="noopener"><Icon name="pin" /> Get directions</a>
+        <Link className="btn btn--outline btn--lg" to="/contact">Contact us</Link>
+      </AboutSlide>
+    ),
+  },
+];
+
+function AboutSlide({ art, eyebrow, title, heading = 'h2', script, text, children }: {
+  art: ReactNode;
+  eyebrow: string;
+  title: string;
+  heading?: 'h1' | 'h2';
+  script?: string;
+  text: string;
+  children: ReactNode;
+}) {
+  const Heading = heading;
+  return (
+    <div className="container about-slide">
+      <div className="about-slide__text">
+        <p className="eyebrow">{eyebrow}</p>
+        <Heading className="about-slide__title">{title}</Heading>
+        {script && <p className="script about-slide__script">{script}</p>}
+        <p className="about-slide__lead">{text}</p>
+        <div className="about-slide__actions">{children}</div>
+      </div>
+      <div className="about-slide__art" aria-hidden="true">
+        <div className="medallion">{art}</div>
+      </div>
+    </div>
+  );
+}
 
 export function About() {
   return (
     <>
       <Seo
-        title={`About Us | ${site.name}, Danville Pretoria`}
-        description={`Learn about ${site.name} in Danville, Pretoria - a caring funeral home helping families lay loved ones to rest with class and dignity.`}
+        title={`About Us | ${site.name}, Serving Gauteng`}
+        description={`Learn about ${site.name} - a caring funeral home based in Danville, Pretoria, helping families across Gauteng lay loved ones to rest with class and dignity.`}
         path="/about"
       />
 
-      <section className="page-hero">
-        <div className="container">
-          <p className="eyebrow">About us</p>
-          <h1 className="page-hero__title">Caring for families, honouring lives</h1>
-          <p className="script page-hero__script">{site.tagline}</p>
-          <p className="page-hero__lead">
-            We believe every person deserves a dignified farewell, and every family deserves support without financial stress.
-          </p>
-        </div>
-      </section>
+      <Slideshow className="about-show" label="About Astute Funerals" slides={SLIDES} />
 
-      <section className="section">
+      <section className="section" id="our-story">
         <div className="container split">
           <Reveal className="split__text">
             <p className="eyebrow">Our story</p>
-            <h2 className="section__title">Rooted in Danville, serving Pretoria</h2>
+            <h2 className="section__title">Rooted in Danville, serving Gauteng</h2>
             <p>
-              {site.name} was founded to give South African families affordable, dependable funeral cover backed by people
-              who genuinely care. We know that losing a loved one is one of life's hardest moments, and that the cost of a
+              {site.name} was founded to give South African families affordable, dependable funeral services and funding options
+              that suit everyone. We know that losing a loved one is one of life's hardest moments, and that the cost of a
               funeral should never add to that burden.
             </p>
             <p>
-              From our home at {site.street} in Danville, we serve families across Pretoria and beyond with simple plans,
+              We serve families across Gauteng with simple plans,
               honest advice and fast claim payouts &mdash; so that you can focus on celebrating the life of the person you
               have lost.
             </p>
@@ -89,8 +167,9 @@ export function About() {
             <h2 className="section__title">What we stand for</h2>
           </Reveal>
           <Reveal className="values">
-            {VALUES.map(([title, text]) => (
+            {VALUES.map(([title, text], i) => (
               <div className="value" key={title}>
+                <span className="value__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <h3 className="value__title">{title}</h3>
                 <p>{text}</p>
               </div>
@@ -103,7 +182,7 @@ export function About() {
         <div className="container">
           <Reveal as="header" className="section__head">
             <p className="eyebrow">Benefits</p>
-            <h2 className="section__title">What your policy can help with</h2>
+            <h2 className="section__title">What our policy can help with</h2>
             <p className="section__lead">Depending on your plan, your cover can be used for the services your family needs.</p>
           </Reveal>
           <Reveal as="ul" className="benefits">

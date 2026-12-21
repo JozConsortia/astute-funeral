@@ -8,6 +8,7 @@ import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.ApplicationStatus;
 import za.co.astutefunerals.domain.PaymentMethod;
 import za.co.astutefunerals.domain.Relationship;
+import za.co.astutefunerals.domain.SignatureType;
 
 /** JSON shapes returned by the applications API. */
 public final class ApplicationViews {
@@ -20,12 +21,12 @@ public final class ApplicationViews {
 
 	public record Summary(Long id, String reference, String firstName, String lastName, String idNumber, String phone,
 			String planName, int monthlyPremium, ApplicationStatus status, ApplicationSource source,
-			Instant createdAt) {
+			Instant createdAt, boolean signed) {
 
 		static Summary of(PolicyApplication a) {
 			return new Summary(a.getId(), a.getReference(), a.getFirstName(), a.getLastName(), a.getIdNumber(),
 					a.getPhone(), a.getPlanName(), a.getMonthlyPremium(), a.getStatus(), a.getSource(),
-					a.getCreatedAt());
+					a.getCreatedAt(), a.isSigned());
 		}
 
 	}
@@ -44,7 +45,8 @@ public final class ApplicationViews {
 			String address, String city, String province, String postalCode, List<DependantView> dependants,
 			BeneficiaryView beneficiary, PaymentMethod paymentMethod, String debitDay, ApplicationStatus status,
 			String notes, ApplicationSource source, String capturedBy, String lastUpdatedBy, Instant createdAt,
-			Instant updatedAt) {
+			Instant updatedAt, SignatureType signatureType, String signedName, Instant signedAt, String signedIp,
+			String signedDevice, String signatureRecordedBy) {
 
 		static Detail of(PolicyApplication a) {
 			Beneficiary b = a.getBeneficiary();
@@ -60,7 +62,9 @@ public final class ApplicationViews {
 					new BeneficiaryView(b.getFirstName(), b.getLastName(), b.getIdNumber(), b.getRelationship(),
 							b.getPhone()),
 					a.getPaymentMethod(), a.getDebitDay(), a.getStatus(), a.getNotes(), a.getSource(),
-					a.getCapturedBy(), a.getLastUpdatedBy(), a.getCreatedAt(), a.getUpdatedAt());
+					a.getCapturedBy(), a.getLastUpdatedBy(), a.getCreatedAt(), a.getUpdatedAt(), a.getSignatureType(),
+					a.getSignedName(), a.getSignedAt(), a.getSignedIp(), a.getSignedDevice(),
+					a.getSignatureRecordedBy());
 		}
 
 	}
@@ -69,6 +73,10 @@ public final class ApplicationViews {
 	}
 
 	public record ReviewRequest(String status, String notes) {
+	}
+
+	/** A signature added by staff: {@code type} DRAWN or PAPER, {@code image} a PNG or JPEG data URL. */
+	public record SignatureRequest(String type, String image) {
 	}
 
 	public record PlanCount(String planName, long count) {

@@ -56,40 +56,40 @@ app:
     - id: single
       name: Single Plan
       cover: 10000
-      premium: 95
+      premium: 50
       spouse: false
       max-children: 0
       max-extended: 0
       summary: Cover for the main member only.
       features:
-        - R10 000 funeral cover
-        - Main member aged 18 – 65
+        - Choose R10 000, R15 000, R20 000 or R30 000 cover
+        - R50 – R105 a month, main member aged 18 – 64
+        - Aged 65 – 84? Cover from R65 a month
         - Claims paid within 48 hours
-        - 6-month waiting period on natural death
     - id: family
       name: Family Plan
-      cover: 15000
-      premium: 185
+      cover: 10000
+      premium: 70
       spouse: true
-      max-children: 5
+      max-children: 6
       max-extended: 0
       featured: true
-      summary: You, your spouse and up to 5 children.
+      summary: You, your spouse and up to 6 children under 21.
       features:
-        - R15 000 cover for main member & spouse
-        - Up to 5 children covered
-        - Free grocery benefit
+        - Choose R10 000, R15 000, R20 000 or R30 000 cover
+        - R70 – R150 a month, main member aged 18 – 64
+        - Up to 6 children under 21 (24 if studying full-time)
         - Claims paid within 48 hours
     - id: extended
       name: Extended Family Plan
-      cover: 20000
-      premium: 320
+      cover: 10000
+      premium: 125
       spouse: true
-      max-children: 5
-      max-extended: 4
-      summary: Your family plus up to 4 extended members.
+      max-children: 6
+      max-extended: 8
+      summary: Your family, up to 4 parents and up to 4 other family members.
       features:
-        - R20 000 cover for main member & spouse
-        - Up to 5 children & 4 extended members
-        - Tombstone & catering benefit
-        - Repatriation within South Africa
+        - Choose R10 000, R15 000, R20 000 or R30 000 cover
+        - R125 – R340 a month, main member aged 18 – 64
+        - Up to 4 parents, parents-in-law or grandparents under 84
+        - Up to 4 other family members under 64 whom you support

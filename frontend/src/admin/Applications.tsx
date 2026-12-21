@@ -97,7 +97,10 @@ export function Applications() {
                         {r.source === 'ADMIN' && <span className="source">captured</span>}
                       </span>
                     </td>
-                    <td data-label="Applicant"><strong>{r.firstName} {r.lastName}</strong></td>
+                    <td data-label="Applicant">
+                      <strong>{r.firstName} {r.lastName}</strong>
+                      {!r.signed && <span className="unsigned-tag" title="Signature outstanding">Unsigned</span>}
+                    </td>
                     <td data-label="ID / Passport">{r.idNumber}</td>
                     <td data-label="Phone"><a href={telLink(r.phone)} onClick={(e) => e.stopPropagation()}>{r.phone}</a></td>
                     <td data-label="Plan">

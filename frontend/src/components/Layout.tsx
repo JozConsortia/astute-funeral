@@ -25,25 +25,17 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <EmergencyButton />
+      <WhatsAppButton />
     </>
   );
 }
 
 
-/** Floating call button for the 24/7 emergency & pick-ups line, on every public page. */
-function EmergencyButton() {
+/** Floating WhatsApp chat button, on every public page. */
+function WhatsAppButton() {
   return (
-    <a className="emergency-fab" href={site.emergencyLink} aria-label={`24/7 emergency and pick-ups: call ${site.emergency}`}>
-      <span className="emergency-fab__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" />
-        </svg>
-      </span>
-      <span className="emergency-fab__text">
-        <span className="emergency-fab__label">24/7 Emergency &amp; Pick-ups</span>
-        <span className="emergency-fab__number">{site.emergency}</span>
-      </span>
+    <a className="whatsapp-fab" href={site.whatsappLink} target="_blank" rel="noopener" aria-label={`Chat with us on WhatsApp: ${site.mobile}`}>
+      <Icon name="whatsapp" />
     </a>
   );
 }
@@ -196,6 +188,7 @@ function Footer() {
         <p>
           &copy; {new Date().getFullYear()} {site.name} &middot; <span className="script">{site.tagline}</span>
         </p>
+        <p>{site.coverNote}</p>
         {site.fsp && <p>{site.fsp}</p>}
       </div>
     </footer>

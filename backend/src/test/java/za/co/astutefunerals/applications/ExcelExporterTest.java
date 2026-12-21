@@ -31,7 +31,8 @@ class ExcelExporterTest {
 				List.of(new DependantView(Relationship.SPOUSE, "Lerato", "Mokoena", "8703030800081", null)),
 				new BeneficiaryView("Lerato", "Mokoena", "8703030800081", "Wife", "0835551234"),
 				PaymentMethod.DEBIT_ORDER, "25", ApplicationStatus.NEW, notes, ApplicationSource.WEBSITE, null, null,
-				Instant.parse("2026-10-25T10:00:00Z"), Instant.parse("2026-10-25T10:00:00Z"));
+				Instant.parse("2026-10-25T10:00:00Z"), Instant.parse("2026-10-25T10:00:00Z"), null, null, null, null, null,
+				null);
 	}
 
 	private static Sheet read(byte[] xlsx) throws IOException {

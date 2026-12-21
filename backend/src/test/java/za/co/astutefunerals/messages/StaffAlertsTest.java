@@ -22,6 +22,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import za.co.astutefunerals.applications.TestSignatures;
+
 /** Call-back requests and online applications are emailed to the business mailbox once email is set up. */
 @SpringBootTest(properties = { "spring.datasource.url=jdbc:h2:mem:staff-alerts", "app.admin.password=test-password",
 		"app.site-url=https://www.example.co.za", "app.mail.from=Astute Funerals <info@example.co.za>",
@@ -61,7 +63,8 @@ class StaffAlertsTest {
 					 "province":"Gauteng","postalCode":"1804","dependants":[],
 					 "beneficiary":{"firstName":"Lerato","lastName":"Mokoena","idNumber":"8703030800081",
 					                "relationship":"Wife","phone":"083 555 1234"},
-					 "paymentMethod":"DEBIT_ORDER","debitDay":"25","consent":true,"declaration":true,"website":""}"""))
+					 "paymentMethod":"DEBIT_ORDER","debitDay":"25","consent":true,"declaration":true,"signature":"%s","website":""}"""
+				.formatted(TestSignatures.DRAWN)))
 			.andExpect(status().isCreated());
 
 		SimpleMailMessage mail = sentMail();

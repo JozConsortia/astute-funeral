@@ -62,6 +62,7 @@ Below them are the most recent applications and a count per plan.
 - **Export to Excel** downloads the list as it is currently filtered. ID and phone numbers are kept exactly as typed
   (no lost leading zeros).
 - **Open an application** by clicking anywhere on its row.
+- **Unsigned** next to a name means the applicant has not signed yet (see [Signatures](#signatures)).
 
 ### Inside an application
 
@@ -73,8 +74,24 @@ At the bottom:
 - **Status**: New → In review → Approved or Declined.
 - **Internal notes**: only staff see these, for example *"Called client, debit order set up for the 25th"*.
 - **Save changes**: saves the status and notes, and records your name and the time.
-- **Print**: prints the application on a letterhead with the logo and business details.
+- **Print**: prints the application on a letterhead with the logo and business details, with the signature. An
+  unsigned application prints with a blank line for the client to sign by hand.
 - **Delete**: removes the application permanently. This cannot be undone.
+
+### Signatures
+
+Every application needs the applicant's signature. Online applicants sign on screen with a finger or mouse before
+they can submit. The **Signature** section of an application shows the signature, how and when it was given, and the
+IP address and device it came from, which is the evidence if a signature is ever questioned.
+
+If it says **Signature outstanding** (a telephone application):
+
+- **Sign now**: when the client is with you, hand them the device and they sign in the box.
+- **Upload signed page**: print the application, have the client sign it by hand, then take a clear photo or scan of
+  the signed page and upload it (JPEG or PNG).
+
+Once saved, a signature cannot be changed or replaced. If one was recorded by mistake, delete the application and
+capture it again.
 
 ### Reference numbers
 
@@ -90,8 +107,9 @@ four-step form applicants use online:
 1. **Plan**
 2. **Main member**: typing a South African ID number fills in the date of birth and gender.
 3. **Family and beneficiary**: the plan limits how many spouses, children and extended family members can be added.
-4. **Check and confirm**: everything on one page with **Change** links, then payment method and the applicant's
-   consent and declaration.
+4. **Check and confirm**: everything on one page with **Change** links, then payment method, the applicant's consent
+   and declaration, and their signature. Choose **The applicant signs now** and hand them the device, or **Signature
+   to follow** for a telephone application and add the signature later (see [Signatures](#signatures)).
 
 Captured applications are marked **captured** in the list and record who captured them. If the page is refreshed
 part-way through, what you entered is kept until you sign out or close the browser tab.
@@ -150,8 +168,10 @@ password (you need your current one).
 Useful when helping someone on the phone:
 
 - The home page offers **"Someone has passed away"** (24/7 call button and what to do next) and **"Plan ahead for my
-  family"**. A gold 24/7 button floats at the bottom of every page.
-- The online application has the same four steps as capturing. Their answers survive a refresh. Afterwards they see
+  family"**. A green WhatsApp button floats at the bottom of every page.
+- The online application has the same four steps as capturing, and ends with a box to sign in with a finger or
+  mouse. Anyone who can't sign on their device is asked to call the office. Their answers survive a refresh (the
+  signature does not, so they sign again). Afterwards they see
   their reference number, can copy it or send it to you on WhatsApp, and are told a consultant will call within one
   working day.
 - Banking details are never collected online. Consultants complete the debit or stop order mandate by phone.

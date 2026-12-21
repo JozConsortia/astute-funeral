@@ -34,6 +34,11 @@ export const site = {
   hoursLines: ['Mon – Fri 08:00 – 17:00', 'Sat 08:00 – 13:00'],
   hours: 'Mon – Fri 08:00 – 17:00 · Sat 08:00 – 13:00',
   fsp: fspNumber ? `Authorised Financial Services Provider · FSP No. ${fspNumber}` : '',
+
+  // Who provides the cover. Shown in the footer, on Get Covered, in the privacy notice and on printed applications.
+  scheme: 'Moroka Group Funeral Scheme',
+  underwriter: 'Rand Mutual Administration (RMA)',
+  coverNote: 'Funeral cover is provided through the Moroka Group Funeral Scheme, a member of Moroka Group, and underwritten by Rand Mutual Administration (RMA).',
 } as const;
 
 export const fullAddress = `${site.street}, ${site.suburb}, ${site.city}, ${site.postalCode}`;

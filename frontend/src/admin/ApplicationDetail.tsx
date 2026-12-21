@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { fullAddress, site } from '../config/site';
 import { api } from '../lib/api';
+import { FormAlert } from '../components/Field';
 import { Icon } from '../components/Icon';
+import { SignaturePad } from '../components/SignaturePad';
 import { capitalise, formatBirthDate, formatDateTime, labelOf, money, telLink, whatsappNumber } from '../lib/format';
-import type { ApplicationDetail, Meta, Status } from '../types';
+import type { ApplicationDetail, Meta, SignatureType, Status } from '../types';
+import { Modal } from './Modal';
 import { StatusPill } from './StatusPill';
 
 interface Props {
@@ -44,6 +47,8 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
   const [status, setStatus] = useState<Status>('NEW');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [adding, setAdding] = useState<SignatureType | null>(null);
+  const [loads, setLoads] = useState(0);
 
   // Keep the latest callbacks without re-running the load effect when the parent re-renders.
   const callbacks = useRef({ onClose, onError });
@@ -67,7 +72,7 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, loads]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -111,6 +116,7 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
           <span>Office {site.office} · 24/7 emergency {site.emergency}</span>
           <span>{site.email}</span>
           {site.fsp && <span>{site.fsp}</span>}
+          <span>{site.scheme} · Underwritten by {site.underwriter}</span>
         </div>
       </div>
       <div className="modal__head">
@@ -200,6 +206,7 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
                 ]}
               />
             </Section>
+            <SignatureSection app={app} onAdd={setAdding} />
           </>
         )}
       </div>
@@ -231,6 +238,169 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
           </button>
         </div>
       </form>
+      {adding && app && (
+        <AddSignature
+          app={app}
+          type={adding}
+          onClose={() => setAdding(null)}
+          onSaved={() => {
+            setAdding(null);
+            setLoads((n) => n + 1);
+            onChanged('Signature added.');
+          }}
+        />
+      )}
     </dialog>
+  );
+}
+
+function SignatureSection({ app, onAdd }: { app: ApplicationDetail; onAdd: (type: SignatureType) => void }) {
+  if (!app.signatureType) {
+    return (
+      <Section title="Signature">
+        <div className="signature-missing">
+          <p>
+            <strong>Signature outstanding.</strong> Ask the client to sign on this device, or upload a photo or scan of the
+            paper form they signed.
+          </p>
+          <div className="signature-missing__actions">
+            <button className="btn btn--gold btn--sm" type="button" onClick={() => onAdd('DRAWN')}>Sign now</button>
+            <button className="btn btn--ghost btn--sm" type="button" onClick={() => onAdd('PAPER')}>Upload signed page</button>
+          </div>
+        </div>
+        {/* On paper, leave a line to sign by hand. */}
+        <div className="signature-print-line" aria-hidden="true">
+          <span>Signature of main member</span>
+          <span>Date</span>
+        </div>
+      </Section>
+    );
+  }
+
+  const how =
+    app.signatureType === 'PAPER'
+      ? `Paper form signed by hand, uploaded by ${app.signatureRecordedBy ?? 'staff'}`
+      : app.signatureRecordedBy
+        ? `Signed on screen in the presence of ${app.signatureRecordedBy}`
+        : 'Signed on screen by the applicant online';
+
+  return (
+    <Section title="Signature">
+      <figure className={`signature-view${app.signatureType === 'PAPER' ? ' signature-view--paper' : ''}`}>
+        <img
+          src={`/api/admin/applications/${app.id}/signature?v=${encodeURIComponent(app.signedAt ?? '')}`}
+          alt={`Signature of ${app.signedName ?? `${app.firstName} ${app.lastName}`}`}
+        />
+        <figcaption>{app.signedName}</figcaption>
+      </figure>
+      <Details
+        rows={[
+          ['How', how],
+          ['Signed', app.signedAt && formatDateTime(app.signedAt)],
+          ['IP address', app.signedIp],
+          ['Device', app.signedDevice && <span className="signature-device">{app.signedDevice}</span>],
+        ]}
+      />
+    </Section>
+  );
+}
+
+/** Reads a photo, shrinks it to at most 1800 px on its longest side and returns it as a JPEG data URL. */
+function shrinkPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read that file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('That file is not a photo we can read. Use a JPEG or PNG.'));
+      img.onload = () => {
+        const scale = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('Could not process the photo.'));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function AddSignature({ app, type, onClose, onSaved }: { app: ApplicationDetail; type: SignatureType; onClose: () => void; onSaved: () => void }) {
+  const [image, setImage] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const name = `${app.firstName} ${app.lastName}`;
+
+  async function choose(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setError('');
+    setImage('');
+    if (!file) return;
+    try {
+      setImage(await shrinkPhoto(file));
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function save() {
+    if (!image) {
+      setError(type === 'DRAWN' ? 'Ask the client to sign in the box first.' : 'Choose a photo of the signed page first.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await api(`/api/admin/applications/${app.id}/signature`, 'POST', { type, image });
+      onSaved();
+    } catch (err) {
+      setError((err as Error).message);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal
+      title={type === 'DRAWN' ? 'Sign now' : 'Upload signed page'}
+      subtitle={`${app.reference} · ${name}`}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn btn--ghost btn--sm" type="button" onClick={onClose}>Cancel</button>
+          <button className="btn btn--gold btn--sm" type="button" onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : 'Save signature'}
+          </button>
+        </>
+      }
+    >
+      <FormAlert message={error} />
+      {type === 'DRAWN' ? (
+        <>
+          <p className="muted">
+            Hand the device to <strong>{name}</strong>. By signing they confirm that the details on this application are
+            true and complete, and agree to the declaration and the processing of their information.
+          </p>
+          <SignaturePad label={`Signature of ${name}`} onChange={setImage} />
+        </>
+      ) : (
+        <>
+          <p className="muted">
+            Take a clear photo or scan of the page <strong>{name}</strong> signed by hand. It is kept with the application
+            and printed with it.
+          </p>
+          <div className="field">
+            <label htmlFor="sig-file">Photo or scan of the signed page</label>
+            <input id="sig-file" type="file" accept="image/jpeg,image/png" onChange={choose} />
+          </div>
+          {image && <img className="signature-upload-preview" src={image} alt="The signed page you chose" />}
+        </>
+      )}
+    </Modal>
   );
 }

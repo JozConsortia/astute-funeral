@@ -95,19 +95,6 @@ const PATHS = {
       <circle cx="16.5" cy="17.5" r="1.8" />
     </>
   ),
-  tent: (
-    <>
-      <path d="M2.5 20h19L12 4Z" />
-      <path d="m12 4 4 16M12 13l-3 7" />
-    </>
-  ),
-  cart: (
-    <>
-      <path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.4" />
-      <circle cx="9.5" cy="19" r="1.5" />
-      <circle cx="17" cy="19" r="1.5" />
-    </>
-  ),
   tombstone: (
     <>
       <path d="M6 21V9a6 6 0 0 1 12 0v12" />

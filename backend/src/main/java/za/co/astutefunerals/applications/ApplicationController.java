@@ -3,6 +3,9 @@ package za.co.astutefunerals.applications;
 import java.time.Clock;
 import java.time.LocalDate;
 
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,11 +22,13 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import za.co.astutefunerals.admin.AdminDirectory;
+import za.co.astutefunerals.applications.ApplicationService.Device;
 import za.co.astutefunerals.applications.ApplicationService.Filter;
 import za.co.astutefunerals.applications.ApplicationViews.Created;
 import za.co.astutefunerals.applications.ApplicationViews.Detail;
 import za.co.astutefunerals.applications.ApplicationViews.PageResult;
 import za.co.astutefunerals.applications.ApplicationViews.ReviewRequest;
+import za.co.astutefunerals.applications.ApplicationViews.SignatureRequest;
 import za.co.astutefunerals.applications.ApplicationViews.Stats;
 import za.co.astutefunerals.applications.ApplicationViews.Summary;
 import za.co.astutefunerals.domain.ApplicationSource;
@@ -47,11 +52,16 @@ public class ApplicationController {
 
 	@PostMapping("/api/applications")
 	@ResponseStatus(HttpStatus.CREATED)
-	public Created apply(@RequestBody ApplicationRequest request) {
+	public Created apply(@RequestBody ApplicationRequest request, HttpServletRequest http) {
 		if (request.website() != null && !request.website().isBlank()) {
 			return new Created(service.newReference()); // honeypot hit: pretend success, store nothing
 		}
-		return new Created(service.submit(request, ApplicationSource.WEBSITE, null));
+		return new Created(service.submit(request, ApplicationSource.WEBSITE, null, device(http)));
+	}
+
+	/** The client's IP (behind a proxy, from its forwarded headers: see server.forward-headers-strategy) and browser. */
+	private static Device device(HttpServletRequest http) {
+		return new Device(http.getRemoteAddr(), http.getHeader(HttpHeaders.USER_AGENT));
 	}
 
 	// ---------------------------------------------------------------- admin
@@ -82,8 +92,24 @@ public class ApplicationController {
 
 	@PostMapping("/api/admin/applications")
 	@ResponseStatus(HttpStatus.CREATED)
-	public Created capture(@RequestBody ApplicationRequest request, Authentication auth) {
-		return new Created(service.submit(request, ApplicationSource.ADMIN, directory.displayName(auth)));
+	public Created capture(@RequestBody ApplicationRequest request, Authentication auth, HttpServletRequest http) {
+		return new Created(service.submit(request, ApplicationSource.ADMIN, directory.displayName(auth), device(http)));
+	}
+
+	@GetMapping("/api/admin/applications/{id}/signature")
+	public ResponseEntity<byte[]> signature(@PathVariable long id) {
+		return service.signature(id)
+			.map(s -> ResponseEntity.ok()
+				.cacheControl(CacheControl.noStore().cachePrivate())
+				.contentType(MediaType.parseMediaType(s.getContentType()))
+				.body(s.getImage()))
+			.orElseGet(() -> ResponseEntity.notFound().build());
+	}
+
+	@PostMapping("/api/admin/applications/{id}/signature")
+	public void addSignature(@PathVariable long id, @RequestBody SignatureRequest request, Authentication auth,
+			HttpServletRequest http) {
+		service.addSignature(id, request, directory.displayName(auth), device(http));
 	}
 
 	@GetMapping("/api/admin/applications/{id}")

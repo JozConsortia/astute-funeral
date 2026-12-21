@@ -70,7 +70,7 @@ export function Contact() {
   return (
     <>
       <Seo
-        title={`Contact Us | ${site.name}, Danville Pretoria`}
+        title={`Contact Us | ${site.name}, Serving Gauteng`}
         description={`Contact ${site.name}: office ${site.office}, mobile ${site.mobile}, 24/7 emergency & pick-ups ${site.emergency}. Visit us at ${site.street}, Danville, Pretoria.`}
         path="/contact"
       />

@@ -66,6 +66,8 @@ final class ExcelExporter {
 			new Column("Payment", Kind.TEXT, 14, d -> d.paymentMethod().label()),
 			new Column("Debit day", Kind.TEXT, 9, Detail::debitDay),
 			new Column("Source", Kind.TEXT, 10, d -> d.source().name().toLowerCase()),
+			new Column("Signature", Kind.TEXT, 18,
+					d -> d.signatureType() == null ? "Outstanding" : d.signatureType().label()),
 			new Column("Captured by", Kind.TEXT, 16, Detail::capturedBy),
 			new Column("Last updated by", Kind.TEXT, 16, Detail::lastUpdatedBy),
 			new Column("Notes", Kind.TEXT, 40, Detail::notes));

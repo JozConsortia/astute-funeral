@@ -14,6 +14,7 @@ import za.co.astutefunerals.applications.ApplicationRequest.BeneficiaryRequest;
 import za.co.astutefunerals.applications.ApplicationRequest.DependantRequest;
 import za.co.astutefunerals.config.AppProperties;
 import za.co.astutefunerals.config.AppProperties.Plan;
+import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.Relationship;
 import za.co.astutefunerals.web.ValidationException;
 
@@ -35,7 +36,7 @@ class ApplicationValidatorTest {
 		return new ApplicationRequest(plan, "Mr", "Thabo", "Mokoena", idNumber, "1985-01-01", "male", "married",
 				"082 123 4567", "", "thabo@example.com", "12 Oak Street", "Soweto", "Gauteng", "1804", dependants,
 				new BeneficiaryRequest("Lerato", "Mokoena", SPOUSE_ID, "Wife", "083 555 1234"), "DEBIT_ORDER", "25",
-				consent, true, null);
+				consent, true, null, null);
 	}
 
 	@Test
@@ -57,6 +58,33 @@ class ApplicationValidatorTest {
 				List.of(new DependantRequest("SPOUSE", "Lerato", "Mokoena", SPOUSE_ID, "1987-03-03")), false)))
 			.isInstanceOfSatisfying(ValidationException.class,
 					ex -> assertThat(ex.getErrors()).containsOnlyKeys("idNumber", "dependants", "consent"));
+	}
+
+	private static ApplicationRequest signed(String signature) {
+		ApplicationRequest r = request("single", VALID_ID, List.of(), true);
+		return new ApplicationRequest(r.plan(), r.title(), r.firstName(), r.lastName(), r.idNumber(), r.dateOfBirth(),
+				r.gender(), r.maritalStatus(), r.phone(), r.altPhone(), r.email(), r.address(), r.city(), r.province(),
+				r.postalCode(), r.dependants(), r.beneficiary(), r.paymentMethod(), r.debitDay(), r.consent(),
+				r.declaration(), signature, null);
+	}
+
+	@Test
+	void onlineApplicationsMustBeSigned() {
+		assertThatThrownBy(() -> validator.validate(signed(null), ApplicationSource.WEBSITE))
+			.isInstanceOfSatisfying(ValidationException.class,
+					ex -> assertThat(ex.getErrors()).containsEntry("signature", "Please sign in the box."));
+		assertThatThrownBy(() -> validator.validate(signed(TestSignatures.BLANK), ApplicationSource.WEBSITE))
+			.isInstanceOfSatisfying(ValidationException.class,
+					ex -> assertThat(ex.getErrors()).containsKey("signature"));
+		assertThat(validator.validate(signed(TestSignatures.DRAWN), ApplicationSource.WEBSITE).signature()).isNotNull();
+	}
+
+	@Test
+	void staffMayCaptureAClientWhoSignsLater() {
+		assertThat(validator.validate(signed(null), ApplicationSource.ADMIN).signature()).isNull();
+		// ...but a signature that is sent must still be a real one.
+		assertThatThrownBy(() -> validator.validate(signed(TestSignatures.BLANK), ApplicationSource.ADMIN))
+			.isInstanceOf(ValidationException.class);
 	}
 
 	@Test

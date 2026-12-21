@@ -4,7 +4,7 @@ import { useMeta } from '../lib/meta';
 
 // Plain-language POPIA notice. Keep it in step with what the forms actually collect
 // (components/ApplicationForm.tsx, pages/Contact.tsx, components/CallBack.tsx).
-const UPDATED = '26 November 2026';
+const UPDATED = '21 December 2026';
 
 export function Privacy() {
   const meta = useMeta();
@@ -59,7 +59,7 @@ export function Privacy() {
           <h2>Why we use it</h2>
           <ul>
             <li>To assess your application and set up your cover.</li>
-            <li>To contact you about your application, your policy or your message.</li>
+            <li>To contact you about your application, your policy or your message, by phone, email, SMS or WhatsApp.</li>
             <li>To administer your policy and pay claims to your beneficiary.</li>
             <li>To meet our legal and regulatory duties as a financial services provider.</li>
           </ul>
@@ -76,7 +76,8 @@ export function Privacy() {
             Only {site.name} staff who need your information to handle your application, policy, message or claim can
             see it. Each staff member signs in with their own account and a strong password. We share your
             information outside {site.name} only when it is needed to provide your cover or pay a claim, or when the
-            law requires us to.
+            law requires us to. Your cover is provided through the {site.scheme} and underwritten by{' '}
+            {site.underwriter}, so they receive the details they need to set up your policy and pay claims.
           </p>
 
           {meta?.addressSearch && (

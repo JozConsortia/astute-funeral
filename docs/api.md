@@ -53,6 +53,7 @@ Admin endpoints use the session cookie set by `POST /api/admin/login`.
   "beneficiary": { "firstName": "Sipho", "lastName": "Mokoena", "idNumber": "8506305123088", "relationship": "Spouse", "phone": "083 555 0202" },
   "paymentMethod": "DEBIT_ORDER", "debitDay": "25",
   "consent": true, "declaration": true,
+  "signature": "data:image/png;base64,iVBORw0KGgo...",
   "website": ""
 }
 ```
@@ -63,6 +64,10 @@ Admin endpoints use the session cookie set by `POST /api/admin/login`.
   Children need a date of birth but not an ID number.
 - `beneficiary.relationship` is free text (2–40 characters).
 - `debitDay` is ignored for `EFT`.
+- `signature`: the applicant's signature drawn on screen, as a PNG `data:` URL (up to 500 KB, at most 4000 px a side,
+  with enough ink to not be an empty box). **Required** on `/api/applications`; optional on
+  `/api/admin/applications`, where leaving it out marks the signature outstanding. The server records the time, the
+  request's IP address and browser with it, and stores a re-encoded copy of the image.
 - `website` is a honeypot: leave it empty.
 
 ### Contact body
@@ -90,7 +95,9 @@ An email address or a phone number is required. The message must be at least 10 
 | `POST` | `/api/admin/applications` | Capture an applicant (same body as the public form) |
 | `GET` | `/api/admin/applications/{id}` | Full details |
 | `PATCH` | `/api/admin/applications/{id}` | `{"status", "notes"}` |
-| `DELETE` | `/api/admin/applications/{id}` | Delete permanently |
+| `DELETE` | `/api/admin/applications/{id}` | Delete permanently (with its signature) |
+| `GET` | `/api/admin/applications/{id}/signature` | The signature image (`image/png` drawn, `image/jpeg` paper), `404` if unsigned. Not cached. |
+| `POST` | `/api/admin/applications/{id}/signature` | Add the signature of an unsigned application: `{"type": "DRAWN", "image": "data:image/png;base64,..."}` (signed on screen with the client present) or `{"type": "PAPER", "image": "data:image/jpeg;base64,..."}` (photo of the signed paper form, JPEG or PNG up to 3 MB). `409` if already signed: a signature is never replaced. |
 | `GET` | `/api/admin/messages` | The latest 200 messages with their replies |
 | `PATCH` | `/api/admin/messages/{id}` | `{"read": true \| false}` |
 | `DELETE` | `/api/admin/messages/{id}` | Delete with its replies |
