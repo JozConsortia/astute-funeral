@@ -38,6 +38,33 @@ java -jar target\astute-funerals-0.0.1-SNAPSHOT.jar
 
 On macOS or Linux use `./mvnw` and `export NAME=value` for settings.
 
+## Deploying on Render (Docker)
+
+The `Dockerfile` in the project root builds the website and the server into one container.
+
+1. In Render, choose **New → Web Service**, connect the GitHub repository and pick the **Docker** runtime.
+   Render finds the `Dockerfile` by itself.
+2. Use **PostgreSQL/Supabase** for the data. Render's disk is wiped on every deploy, so the built-in H2 file would
+   lose every application. Set these environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `SPRING_PROFILES_ACTIVE` | `supabase` |
+   | `DB_URL` | Supabase **Session pooler** address, `jdbc:postgresql://…:5432/postgres?sslmode=require` |
+   | `DB_USERNAME` / `DB_PASSWORD` | from Supabase |
+   | `ADMIN_PASSWORD` | the first admin's password (change it after signing in) |
+   | `COOKIE_SECURE` | `true` |
+   | `SITE_URL` | the public address, e.g. `https://astutefunerals.co.za` |
+   | `VITE_SITE_URL` | the same address (used when the website is built) |
+
+   Render sets `PORT` itself and provides HTTPS.
+3. Choose a paid instance type: a free one sleeps when idle, so the first visitor waits about a minute.
+4. Health check path: `/api/meta`.
+5. Add your domain under **Settings → Custom Domains** and create the DNS record Render shows.
+
+Every push to the branch Render watches (usually `main`) builds and deploys a new version. The Docker build skips
+the tests to stay within Render's limits, so run `.\mvnw.cmd test` before pushing.
+
 ## Going live checklist
 
 - [ ] Serve the site over **HTTPS** and set `COOKIE_SECURE=true`.
