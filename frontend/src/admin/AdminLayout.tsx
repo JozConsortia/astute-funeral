@@ -110,7 +110,7 @@ export function AdminLayout() {
   const context: AdminContext = { me, isSuper, setMe, meta, toast, openApplication: setOpenId, refreshKey, refresh, setUnread };
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell${sidebarOpen ? ' is-menu-open' : ''}`}>
       <Seo title={`${title} | ${site.name} Admin`} description="Administrator area" path={pathname} noindex />
 
       <aside id="admin-sidebar" className={`admin-sidebar${sidebarOpen ? ' is-open' : ''}`} inert={!sidebarOpen}>
