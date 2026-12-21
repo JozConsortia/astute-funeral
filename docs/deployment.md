@@ -42,6 +42,9 @@ On macOS or Linux use `./mvnw` and `export NAME=value` for settings.
 
 The `Dockerfile` in the project root builds the website and the server into one container.
 
+**Quickest way:** in Render choose **New → Blueprint** and pick the repository. `render.yaml` sets up the service
+(Docker, Frankfurt, Starter plan, health check) and asks only for the secret values in step 2.
+
 1. In Render, choose **New → Web Service**, connect the GitHub repository and pick the **Docker** runtime.
    Render finds the `Dockerfile` by itself.
 2. Use **PostgreSQL/Supabase** for the data. Render's disk is wiped on every deploy, so the built-in H2 file would
