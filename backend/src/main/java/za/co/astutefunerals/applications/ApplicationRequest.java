@@ -9,10 +9,12 @@ import java.util.List;
 public record ApplicationRequest(String plan, String title, String firstName, String lastName, String idNumber,
 		String dateOfBirth, String gender, String maritalStatus, String phone, String altPhone, String email,
 		String address, String city, String province, String postalCode, List<DependantRequest> dependants,
-		BeneficiaryRequest beneficiary, String paymentMethod, String debitDay, Boolean consent, Boolean declaration,
+		BeneficiaryRequest beneficiary, String paymentMethod, String debitDay,
+		/** BURIAL_SERVICE or CASH_BENEFIT. */
+		String benefitOption, Boolean consent, Boolean declaration,
 		/**
-		 * The applicant's signature drawn on screen, as a PNG {@code data:} URL. Required online; staff capturing a
-		 * client who is not present leave it out and add the signature later.
+		 * Optional signature drawn on screen, as a PNG {@code data:} URL. The forms no longer send one: the applicant
+		 * signs the printed application by hand and staff upload the signed page.
 		 */
 		String signature,
 		/** Honeypot field - hidden from people, filled in by bots. */

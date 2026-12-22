@@ -51,14 +51,17 @@ export function Home() {
 
           <Reveal className="doors">
             <article className="door door--urgent">
+              <span className="door__badge"><Icon name="heart" /></span>
               <h2 className="door__title">Opt for a burial service</h2>
-              <p>Together with our trusted partners, we arrange the complete funeral for your loved one, from collection to the burial.</p>
+              <p>We and our trusted partners take care of the whole funeral.</p>
               <a className="btn btn--gold btn--lg btn--block" href={site.officeLink}><Icon name="phone" /> Call {site.office}</a>
               <a className="door__link" href="#next-steps">What to do next &darr;</a>
             </article>
+            <span className="doors__or" aria-hidden="true">or</span>
             <article className="door">
+              <span className="door__badge"><Icon name="wallet" /></span>
               <h2 className="door__title">Opt for a cash benefit</h2>
-              <p>Your beneficiary receives a cash payout to cover funeral costs. Cover from R{minPremium} a month, with no medical exams.</p>
+              <p>A cash payout for your family, from R{minPremium} a month.</p>
               <Link className="btn btn--gold btn--lg btn--block" to="/get-covered">See our plans</Link>
               <Link className="door__link" to="/apply">Or apply online now &rarr;</Link>
             </article>

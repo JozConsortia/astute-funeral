@@ -285,13 +285,13 @@ p { margin: 0 0 1em; }
 .hero__trust li::before { content: '✓'; margin-right: 8px; color: var(--gold-text); font-weight: 700; }
 
 /* Two clear paths: help right now, or cover for later. */
-.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 960px; margin: 0 auto; }
+.doors { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 960px; margin: 0 auto; }
 .door {
   display: flex; flex-direction: column; gap: 4px;
   padding: clamp(26px, 4vw, 40px); border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--surface); box-shadow: var(--shadow);
 }
-.door p { flex: 1; margin-bottom: 24px; color: var(--text-muted); }
+.door > p { flex: 1; margin-bottom: 24px; color: var(--text-muted); }
 .door__title { font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.6rem); color: var(--heading); }
 .door__link { margin-top: 14px; text-align: center; font-weight: 600; }
 .door--urgent {
@@ -299,7 +299,41 @@ p { margin: 0 0 1em; }
   background: radial-gradient(500px 260px at 80% 0%, rgba(224, 180, 60, .18), transparent 70%), var(--black);
   border-color: var(--gold);
 }
-@media (max-width: 760px) { .doors { grid-template-columns: 1fr; } }
+.door { position: relative; overflow: hidden; transition: transform .3s ease, box-shadow .3s ease; }
+.door::after {
+  content: ''; position: absolute; inset: 0 0 auto; height: 4px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.door:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(0, 0, 0, .14); }
+.door__badge {
+  display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px;
+  border-radius: 50%; font-size: 1.5rem; color: #1a1408;
+  background: linear-gradient(135deg, #f6d76b, #c8962c);
+  box-shadow: 0 0 0 6px rgba(224, 180, 60, .15);
+}
+.door__tag {
+  margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--gold-text);
+}
+.door__list { flex: 1; display: grid; gap: 10px; align-content: start; margin: 0 0 26px; padding: 0; list-style: none; }
+.door__list li { position: relative; padding-left: 30px; color: var(--heading); font-weight: 500; }
+.door__list li::before {
+  content: '✓'; position: absolute; left: 0; top: .1em;
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: .72rem; font-weight: 800; color: #1a1408; background: var(--gold);
+}
+.doors__or {
+  position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  font-family: var(--font-display); font-style: italic; font-size: 1.1rem; color: #1a1408;
+  background: linear-gradient(135deg, #f6d76b, #c8962c);
+  border: 4px solid var(--surface); box-shadow: var(--shadow);
+}
+@media (prefers-reduced-motion: reduce) { .door, .door:hover { transition: none; transform: none; } }
+@media (max-width: 760px) {
+  .doors { grid-template-columns: 1fr; }
+  .doors__or { position: static; transform: none; margin: -6px auto; }
+}
 
 /* ---------- page hero ---------- */
 
@@ -1255,3 +1289,37 @@ body.nav-open .whatsapp-fab { display: none; }
 /* Home plan cards share row heights (name, price, cover, link), so they line up even when a name wraps. */
 .plan-mini { grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
 .plan-mini__go { align-self: end; }
+
+/* ---------- burial service / cash benefit tick boxes (application form) ---------- */
+.benefit-options { margin-top: 22px; }
+.tick-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tick-option {
+  position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; cursor: pointer;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.tick-option:hover { border-color: var(--gold); }
+.tick-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tick-option__box {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px;
+  border: 2px solid #b9b09c; border-radius: 6px; background: #fff; transition: background .2s, border-color .2s;
+}
+.tick-option__box::after { content: '✓'; font-size: .9rem; font-weight: 800; color: #1a1408; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .2s; }
+.tick-option:has(input:checked) { border-color: var(--gold); background: rgba(224, 180, 60, .08); box-shadow: 0 0 0 3px rgba(224, 180, 60, .18); }
+.tick-option input:checked + .tick-option__box { border-color: var(--gold); background: var(--gold); }
+.tick-option input:checked + .tick-option__box::after { opacity: 1; transform: none; }
+.tick-option input:focus-visible + .tick-option__box { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tick-option__text { display: grid; gap: 2px; }
+.tick-option__text strong { color: var(--heading); }
+.tick-option__text small { color: var(--text-muted); font-size: .88rem; }
+@media (max-width: 560px) { .tick-options { grid-template-columns: 1fr; } }
+
+/* The signature box is left blank: the applicant signs the printed application by hand. */
+.sign-blank {
+  position: relative; height: 150px; margin-bottom: 6px;
+  border: 2px dashed #d5cdbb; border-radius: var(--radius);
+  background: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(224, 180, 60, .05) 14px 28px), #fffdf8;
+}
+.sign-blank::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: 40px; border-bottom: 1px solid #c9c2b2; }
+.sign-blank__x { position: absolute; left: 22px; bottom: 42px; font-size: 1.4rem; line-height: 1; color: #a39b88; }
+.sign-step__later { margin-top: 14px; }

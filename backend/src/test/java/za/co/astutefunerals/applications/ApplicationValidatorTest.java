@@ -15,6 +15,7 @@ import za.co.astutefunerals.applications.ApplicationRequest.DependantRequest;
 import za.co.astutefunerals.config.AppProperties;
 import za.co.astutefunerals.config.AppProperties.Plan;
 import za.co.astutefunerals.domain.ApplicationSource;
+import za.co.astutefunerals.domain.BenefitOption;
 import za.co.astutefunerals.domain.Relationship;
 import za.co.astutefunerals.web.ValidationException;
 
@@ -36,7 +37,7 @@ class ApplicationValidatorTest {
 		return new ApplicationRequest(plan, "Mr", "Thabo", "Mokoena", idNumber, "1985-01-01", "male", "married",
 				"082 123 4567", "", "thabo@example.com", "12 Oak Street", "Soweto", "Gauteng", "1804", dependants,
 				new BeneficiaryRequest("Lerato", "Mokoena", SPOUSE_ID, "Wife", "083 555 1234"), "DEBIT_ORDER", "25",
-				consent, true, null, null);
+				"BURIAL_SERVICE", consent, true, null, null);
 	}
 
 	@Test
@@ -64,19 +65,46 @@ class ApplicationValidatorTest {
 		ApplicationRequest r = request("single", VALID_ID, List.of(), true);
 		return new ApplicationRequest(r.plan(), r.title(), r.firstName(), r.lastName(), r.idNumber(), r.dateOfBirth(),
 				r.gender(), r.maritalStatus(), r.phone(), r.altPhone(), r.email(), r.address(), r.city(), r.province(),
-				r.postalCode(), r.dependants(), r.beneficiary(), r.paymentMethod(), r.debitDay(), r.consent(),
+				r.postalCode(), r.dependants(), r.beneficiary(), r.paymentMethod(), r.debitDay(), r.benefitOption(), r.consent(),
 				r.declaration(), signature, null);
 	}
 
 	@Test
-	void onlineApplicationsMustBeSigned() {
-		assertThatThrownBy(() -> validator.validate(signed(null), ApplicationSource.WEBSITE))
-			.isInstanceOfSatisfying(ValidationException.class,
-					ex -> assertThat(ex.getErrors()).containsEntry("signature", "Please sign in the box."));
+	void onlineApplicationsAreSignedByHandLater() {
+		// The applicant signs the printed application, so an online application arrives unsigned.
+		assertThat(validator.validate(signed(null), ApplicationSource.WEBSITE).signature()).isNull();
 		assertThatThrownBy(() -> validator.validate(signed(TestSignatures.BLANK), ApplicationSource.WEBSITE))
 			.isInstanceOfSatisfying(ValidationException.class,
 					ex -> assertThat(ex.getErrors()).containsKey("signature"));
 		assertThat(validator.validate(signed(TestSignatures.DRAWN), ApplicationSource.WEBSITE).signature()).isNotNull();
+	}
+
+	@Test
+	void theBenefitOptionMustBeTicked() {
+		ApplicationRequest r = request("single", VALID_ID, List.of(), true);
+		ApplicationRequest none = new ApplicationRequest(r.plan(), r.title(), r.firstName(), r.lastName(), r.idNumber(),
+				r.dateOfBirth(), r.gender(), r.maritalStatus(), r.phone(), r.altPhone(), r.email(), r.address(), r.city(),
+				r.province(), r.postalCode(), r.dependants(), r.beneficiary(), r.paymentMethod(), r.debitDay(), null,
+				r.consent(), r.declaration(), null, null);
+		assertThatThrownBy(() -> validator.validate(none, ApplicationSource.WEBSITE))
+			.isInstanceOfSatisfying(ValidationException.class,
+					ex -> assertThat(ex.getErrors()).containsOnlyKeys("benefitOption"));
+		assertThat(validator.validate(r, ApplicationSource.WEBSITE).application().getBenefitOption())
+			.isEqualTo(BenefitOption.BURIAL_SERVICE);
+	}
+
+	@Test
+	void anEmailAddressIsRequiredToSendTheApplicationForSigning() {
+		ApplicationRequest r = request("single", VALID_ID, List.of(), true);
+		ApplicationRequest noEmail = new ApplicationRequest(r.plan(), r.title(), r.firstName(), r.lastName(),
+				r.idNumber(), r.dateOfBirth(), r.gender(), r.maritalStatus(), r.phone(), r.altPhone(), "", r.address(),
+				r.city(), r.province(), r.postalCode(), r.dependants(), r.beneficiary(), r.paymentMethod(), r.debitDay(),
+				r.benefitOption(), r.consent(), r.declaration(), null, null);
+		for (ApplicationSource source : ApplicationSource.values()) {
+			assertThatThrownBy(() -> validator.validate(noEmail, source))
+				.isInstanceOfSatisfying(ValidationException.class,
+						ex -> assertThat(ex.getErrors()).containsOnlyKeys("email"));
+		}
 	}
 
 	@Test

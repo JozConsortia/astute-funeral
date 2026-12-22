@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { site } from '../config/site';
 import { ApiError, api } from '../lib/api';
+import { BENEFIT_OPTIONS, benefitLabel } from '../lib/benefit';
 import { formatBirthDate, labelOf, money, thousands } from '../lib/format';
 import { useMeta, useMetaFailed } from '../lib/meta';
 import {
@@ -10,7 +11,6 @@ import type { ApplicationInput, BeneficiaryInput, DependantInput, FieldErrors, M
 import { AddressSearch } from './AddressSearch';
 import { Field, FormAlert, Honeypot } from './Field';
 import { Icon, IconInput, type IconName } from './Icon';
-import { SignaturePad } from './SignaturePad';
 import { Unavailable } from './Unavailable';
 
 interface ApplicationFormProps {
@@ -55,10 +55,9 @@ const blank = (plan = ''): ApplicationInput => ({
   beneficiary: emptyBeneficiary,
   paymentMethod: 'DEBIT_ORDER',
   debitDay: '',
+  benefitOption: '',
   consent: false,
   declaration: false,
-  signature: '',
-  signatureLater: false,
   website: '',
 });
 
@@ -85,7 +84,6 @@ function loadDraft(mode: string): Draft | null {
         ...d,
         dependants: Array.isArray(d.dependants) ? d.dependants.map((dep) => ({ ...emptyDependant, ...dep })) : [],
         beneficiary: { ...emptyBeneficiary, ...d.beneficiary },
-        signature: '',
         website: '',
       },
       step: Math.min(Math.max(Number(saved.step) || 0, 0), STEPS.length - 1),
@@ -97,8 +95,7 @@ function loadDraft(mode: string): Draft | null {
 
 function saveDraft(mode: string, draft: Draft | null) {
   try {
-    // The signature is never kept: it is drawn again after a refresh.
-    if (draft) sessionStorage.setItem(draftKey(mode), JSON.stringify({ ...draft, data: { ...draft.data, signature: '' } }));
+    if (draft) sessionStorage.setItem(draftKey(mode), JSON.stringify(draft));
     else sessionStorage.removeItem(draftKey(mode));
   } catch {
     // Storage full or blocked (private browsing): the form still works, it just isn't kept.
@@ -139,13 +136,13 @@ function allowanceProblem(plan: Plan, dependants: DependantInput[]) {
 
 /** Which step a server-side error key belongs to. */
 function stepOf(key: string) {
-  if (key === 'plan') return 0;
+  if (key === 'plan' || key === 'benefitOption') return 0;
   if (key.startsWith('dependants') || key.startsWith('beneficiary')) return 2;
-  if (['paymentMethod', 'debitDay', 'consent', 'declaration', 'signature'].includes(key)) return 3;
+  if (['paymentMethod', 'debitDay', 'consent', 'declaration'].includes(key)) return 3;
   return 1;
 }
 
-function validateStep(step: number, d: ApplicationInput, plan: Plan | undefined, mode: 'public' | 'admin'): FieldErrors {
+function validateStep(step: number, d: ApplicationInput, plan: Plan | undefined): FieldErrors {
   const e: FieldErrors = {};
   const required = (key: string, value: string, message = 'This field is required.') => {
     if (!value.trim()) e[key] = message;
@@ -167,6 +164,7 @@ function validateStep(step: number, d: ApplicationInput, plan: Plan | undefined,
 
   if (step === 0) {
     if (!plan) e.plan = 'Please choose a plan.';
+    required('benefitOption', d.benefitOption, 'Tick burial service or cash benefit.');
   }
   if (step === 1) {
     required('firstName', d.firstName);
@@ -177,7 +175,8 @@ function validateStep(step: number, d: ApplicationInput, plan: Plan | undefined,
     required('gender', d.gender, 'Please select a gender.');
     phone('phone', d.phone, true);
     phone('altPhone', d.altPhone, false);
-    if (d.email.trim() && !isValidEmail(d.email.trim())) e.email = 'Enter a valid email address.';
+    if (!d.email.trim()) e.email = 'Enter an email address: we email the application to be signed.';
+    else if (!isValidEmail(d.email.trim())) e.email = 'Enter a valid email address.';
     required('address', d.address);
     required('city', d.city);
     required('province', d.province, 'Select your province.');
@@ -205,9 +204,6 @@ function validateStep(step: number, d: ApplicationInput, plan: Plan | undefined,
     if (d.paymentMethod !== 'EFT') required('debitDay', d.debitDay, 'Choose a deduction date.');
     if (!d.consent) e.consent = 'Please tick this box to continue.';
     if (!d.declaration) e.declaration = 'Please tick this box to continue.';
-    if (!d.signature && !(mode === 'admin' && d.signatureLater)) {
-      e.signature = mode === 'admin' ? 'Ask the applicant to sign, or choose "Signature to follow".' : 'Please sign in the box.';
-    }
   }
   return e;
 }
@@ -309,7 +305,7 @@ export function ApplicationForm({ endpoint, mode, initialPlan = '', onCreated }:
   }
 
   function next() {
-    const found = validateStep(step, data, plan, mode);
+    const found = validateStep(step, data, plan);
     if (Object.keys(found).length) {
       showErrors(found);
       return;
@@ -322,7 +318,7 @@ export function ApplicationForm({ endpoint, mode, initialPlan = '', onCreated }:
     e.preventDefault();
     if (step < STEPS.length - 1) return next();
     for (let i = 0; i < STEPS.length; i++) {
-      const found = validateStep(i, data, plan, mode);
+      const found = validateStep(i, data, plan);
       if (Object.keys(found).length) {
         setStep(i);
         showErrors(found);
@@ -332,12 +328,7 @@ export function ApplicationForm({ endpoint, mode, initialPlan = '', onCreated }:
     setSubmitting(true);
     setAlert('');
     try {
-      const { signatureLater, ...rest } = data;
-      const body = {
-        ...rest,
-        debitDay: data.paymentMethod === 'EFT' ? '' : data.debitDay,
-        signature: mode === 'admin' && signatureLater ? '' : data.signature,
-      };
+      const body = { ...data, debitDay: data.paymentMethod === 'EFT' ? '' : data.debitDay };
       const res = await api<{ reference: string }>(endpoint, 'POST', body);
       setReference(res.reference);
       saveDraft(mode, null);
@@ -521,6 +512,26 @@ function PlanStep({ meta, data, errors, update }: StepProps) {
           </label>
         ))}
       </Field>
+
+      <Field label="How should the cover pay out?" required error={errors.benefitOption} className="benefit-options">
+        <div className="tick-options">
+          {BENEFIT_OPTIONS.map((o) => (
+            <label className="tick-option" key={o.value}>
+              <input
+                type="checkbox"
+                name="benefitOption"
+                checked={data.benefitOption === o.value}
+                onChange={(e) => update('benefitOption', e.target.checked ? o.value : '')}
+              />
+              <span className="tick-option__box" aria-hidden="true" />
+              <span className="tick-option__text">
+                <strong>{o.label}</strong>
+                <small>{o.hint}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+      </Field>
     </fieldset>
   );
 }
@@ -608,7 +619,13 @@ function MemberStep({ meta, data, errors, update }: StepProps) {
               <input {...text('altPhone')} type="tel" placeholder="Optional" />
             </IconInput>
           </Field>
-          <Field label="Email address" htmlFor="f-email" error={errors.email}>
+          <Field
+            label="Email address"
+            htmlFor="f-email"
+            required
+            error={errors.email}
+            help="We email the application to this address to be signed by hand."
+          >
             <IconInput icon="mail">
               <input {...text('email')} type="email" autoComplete="email" placeholder="you@example.com" />
             </IconInput>
@@ -894,6 +911,7 @@ function ConfirmStep({ meta, plan, data, errors, update, mode, edit }: StepProps
           onChange={() => edit(0)}
           rows={[
             ['Plan', plan?.name ?? ''],
+            ['Pays out as', benefitLabel(data.benefitOption)],
             ['Cover amount', plan ? money(plan.cover) : ''],
             ['Monthly premium', plan ? `${money(plan.premium)} per month` : ''],
           ]}
@@ -975,75 +993,44 @@ function ConfirmStep({ meta, plan, data, errors, update, mode, edit }: StepProps
         </label>
       </Field>
 
-      <SignatureStep data={data} errors={errors} update={update} isAdmin={isAdmin} />
+      <SignatureStep data={data} isAdmin={isAdmin} />
     </fieldset>
   );
 }
 
 /**
- * The applicant signs on screen. Online this is required. Staff capturing a client choose: the client signs now on
- * this device, or the signature follows (a phone application) and is added on the application screen later.
+ * The signature box stays blank. Staff email the application to the applicant, who signs it by hand and sends it
+ * back; staff then upload the signed page on the application screen.
  */
-function SignatureStep({ data, errors, update, isAdmin }: Pick<StepProps, 'data' | 'errors' | 'update'> & { isAdmin: boolean }) {
+function SignatureStep({ data, isAdmin }: { data: ApplicationInput; isAdmin: boolean }) {
   const name = `${data.firstName} ${data.lastName}`.trim();
-  const today = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
-  const later = isAdmin && data.signatureLater;
-  // Coming back to this step with a signature already drawn: show it rather than an empty box. While signing, the
-  // box stays, so more strokes can be added after the first one.
-  const [showSaved, setShowSaved] = useState(() => Boolean(data.signature));
 
   return (
     <div className="sign-step">
       <h3 className="sign-step__title">{isAdmin ? 'Applicant\u2019s signature' : 'Your signature'}</h3>
-      {isAdmin && (
-        <div className="choices sign-step__choices" role="radiogroup" aria-label="How the applicant signs">
-          <label className="choice">
-            <input type="radio" name="signatureLater" checked={!data.signatureLater} onChange={() => update('signatureLater', false)} />
-            <span>The applicant signs now, on this device</span>
-          </label>
-          <label className="choice">
-            <input type="radio" name="signatureLater" checked={data.signatureLater} onChange={() => update('signatureLater', true)} />
-            <span>Signature to follow (phone application)</span>
-          </label>
-        </div>
-      )}
-
-      {later ? (
-        <p className="form-note sign-step__later">
-          <span>
-            The application will be marked <strong>Signature outstanding</strong>. Once the client has signed, open it in
-            Applications and choose <strong>Sign now</strong> or <strong>Upload signed page</strong>.
-          </span>
-        </p>
-      ) : (
-        <Field
-          error={errors.signature}
-          help={
-            isAdmin
-              ? 'Hand the device to the applicant to sign. By signing they agree to the declaration above.'
-              : <>By signing you agree to the declaration above. Can&rsquo;t sign here? Call <a href={site.officeLink}>{site.office}</a> and we&rsquo;ll help.</>
-          }
-        >
-          {showSaved && data.signature ? (
-            <div className="sigpad">
-              <div className="sigpad__box sigpad__box--done">
-                <img className="sigpad__image" src={data.signature} alt={`Signature of ${name || 'the applicant'}`} />
-                <span className="sigpad__line" aria-hidden="true"><span className="sigpad__x">&times;</span></span>
-              </div>
-              <div className="sigpad__bar">
-                <span className="sigpad__hint">Signed &#10003;</span>
-                <button className="link-btn" type="button" onClick={() => { setShowSaved(false); update('signature', ''); }}>Clear and sign again</button>
-              </div>
-            </div>
+      <div className="sign-blank" aria-hidden="true">
+        <span className="sign-blank__x">&times;</span>
+      </div>
+      <p className="sign-step__by">
+        <span>{name || (isAdmin ? 'Applicant' : 'Your name')}</span>
+        <span>Date</span>
+      </p>
+      <p className="form-note sign-step__later">
+        <span>
+          {isAdmin ? (
+            <>
+              Leave this blank. After saving, open the application in <strong>Applications</strong>, choose{' '}
+              <strong>Download application</strong> and send it to the applicant to sign by hand, then choose{' '}
+              <strong>Upload signed application</strong> when it comes back.
+            </>
           ) : (
-            <SignaturePad label="Sign here" invalid={Boolean(errors.signature)} onChange={(png) => update('signature', png)} />
+            <>
+              Leave this blank. We will email your application to you to <strong>sign by hand</strong> and send back to
+              us.
+            </>
           )}
-          <p className="sign-step__by">
-            <span>{name || (isAdmin ? 'Applicant' : 'Your name')}</span>
-            <span>{today}</span>
-          </p>
-        </Field>
-      )}
+        </span>
+      </p>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import za.co.astutefunerals.config.AppProperties.Plan;
 import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.Catalog;
 import za.co.astutefunerals.domain.Labelled;
+import za.co.astutefunerals.domain.BenefitOption;
 import za.co.astutefunerals.domain.PaymentMethod;
 import za.co.astutefunerals.domain.Relationship;
 import za.co.astutefunerals.web.ValidationException;
@@ -54,7 +55,7 @@ public class ApplicationValidator {
 		return validate(req, ApplicationSource.ADMIN).application();
 	}
 
-	/** Online applications must be signed; staff may capture a client who signs later. */
+	/** The applicant signs the printed application by hand, so a signature is optional from every source. */
 	public Validated validate(ApplicationRequest req, ApplicationSource source) {
 		Map<String, String> errors = new LinkedHashMap<>();
 		LocalDate today = LocalDate.now(clock);
@@ -90,7 +91,10 @@ public class ApplicationValidator {
 			errors.put("altPhone", "Enter a valid phone number.");
 		}
 		String email = clean(req.email(), 120).toLowerCase();
-		if (!email.isEmpty() && !EMAIL.matcher(email).matches()) {
+		if (email.isEmpty()) {
+			errors.put("email", "Enter an email address: the application is emailed to be signed.");
+		}
+		else if (!EMAIL.matcher(email).matches()) {
 			errors.put("email", "Enter a valid email address.");
 		}
 		String address = clean(req.address(), 200);
@@ -122,6 +126,11 @@ public class ApplicationValidator {
 			errors.put("debitDay", "Choose a deduction date.");
 		}
 
+		BenefitOption benefitOption = Labelled.parse(BenefitOption.class, req.benefitOption()).orElse(null);
+		if (benefitOption == null) {
+			errors.put("benefitOption", "Tick burial service or cash benefit.");
+		}
+
 		List<Dependant> dependants = dependants(req.dependants(), today, errors);
 		if (plan != null) {
 			checkAllowance(plan, dependants, errors);
@@ -143,19 +152,18 @@ public class ApplicationValidator {
 				errors.put("signature", "We could not read the signature. Please clear the box and sign again.");
 			}
 		}
-		else if (source == ApplicationSource.WEBSITE) {
-			errors.put("signature", "Please sign in the box.");
-		}
 
 		if (!errors.isEmpty()) {
 			throw new ValidationException(errors);
 		}
 
-		return new Validated(new PolicyApplication(
+		PolicyApplication application = new PolicyApplication(
 				new PolicyApplication.PlanSnapshot(plan.id(), plan.name(), plan.cover(), plan.premium()),
 				new PolicyApplication.Applicant(title, firstName, lastName, idNumber, dateOfBirth, gender,
 						maritalStatus, phone, altPhone, email, address, city, province, postalCode),
-				dependants, beneficiary, paymentMethod, debitDay), signature);
+				dependants, beneficiary, paymentMethod, debitDay);
+		application.chooseBenefit(benefitOption);
+		return new Validated(application, signature);
 	}
 
 	private List<Dependant> dependants(List<DependantRequest> input, LocalDate today, Map<String, String> errors) {

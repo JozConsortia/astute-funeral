@@ -65,6 +65,8 @@ final class ExcelExporter {
 							+ d.beneficiary().relationship() + ") " + d.beneficiary().phone()),
 			new Column("Payment", Kind.TEXT, 14, d -> d.paymentMethod().label()),
 			new Column("Debit day", Kind.TEXT, 9, Detail::debitDay),
+			new Column("Benefit", Kind.TEXT, 15,
+					d -> d.benefitOption() == null ? "" : d.benefitOption().label()),
 			new Column("Source", Kind.TEXT, 10, d -> d.source().name().toLowerCase()),
 			new Column("Signature", Kind.TEXT, 18,
 					d -> d.signatureType() == null ? "Outstanding" : d.signatureType().label()),

@@ -96,14 +96,30 @@ public class ApplicationController {
 		return new Created(service.submit(request, ApplicationSource.ADMIN, directory.displayName(auth), device(http)));
 	}
 
+	/** The application as a PDF, to send to the applicant to sign by hand. */
+	@GetMapping("/api/admin/applications/{id}/application.pdf")
+	public ResponseEntity<byte[]> pdf(@PathVariable long id) {
+		Detail detail = service.get(id);
+		return ResponseEntity.ok()
+			.cacheControl(CacheControl.noStore().cachePrivate())
+			.header(HttpHeaders.CONTENT_DISPOSITION,
+					"attachment; filename=\"" + detail.reference() + "-application.pdf\"")
+			.contentType(MediaType.parseMediaType(ApplicationPdf.CONTENT_TYPE))
+			.body(ApplicationPdf.toPdf(detail));
+	}
+
+	/** The signature: a drawn PNG, or the signed application uploaded as a photo, scan or PDF. */
 	@GetMapping("/api/admin/applications/{id}/signature")
 	public ResponseEntity<byte[]> signature(@PathVariable long id) {
-		return service.signature(id)
-			.map(s -> ResponseEntity.ok()
+		return service.signature(id).map(s -> {
+			ResponseEntity.BodyBuilder ok = ResponseEntity.ok()
 				.cacheControl(CacheControl.noStore().cachePrivate())
-				.contentType(MediaType.parseMediaType(s.getContentType()))
-				.body(s.getImage()))
-			.orElseGet(() -> ResponseEntity.notFound().build());
+				.contentType(MediaType.parseMediaType(s.getContentType()));
+			if (ApplicationPdf.CONTENT_TYPE.equals(s.getContentType())) {
+				ok.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"signed-application.pdf\"");
+			}
+			return ok.body(s.getImage());
+		}).orElseGet(() -> ResponseEntity.notFound().build());
 	}
 
 	@PostMapping("/api/admin/applications/{id}/signature")

@@ -14,6 +14,9 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+
 /**
  * A checked signature image, ready to store.
  *
@@ -41,6 +44,13 @@ public record SignatureImage(byte[] bytes, String contentType) {
 
 	private static final String JPEG = "data:image/jpeg;base64,";
 
+	private static final String PDF = "data:application/pdf;base64,";
+
+	/** A scanned application of a few pages is usually well under this. */
+	private static final int MAX_PDF_BYTES = 8_000_000;
+
+	private static final int MAX_PDF_PAGES = 20;
+
 	/** A signature drawn on screen: a PNG with enough ink. Empty if it isn't one. */
 	public static Optional<SignatureImage> drawn(String dataUrl) {
 		if (dataUrl == null || !dataUrl.startsWith(PNG)) {
@@ -51,9 +61,15 @@ public record SignatureImage(byte[] bytes, String contentType) {
 			.flatMap(image -> encode(image, "png", "image/png"));
 	}
 
-	/** A photo or scan of a signed paper form: PNG or JPEG, stored as JPEG. Empty if it isn't one. */
+	/**
+	 * The signed paper application: a photo or scan (PNG or JPEG, stored as JPEG) or a PDF (stored as sent, once it
+	 * opens as a PDF). Empty if it isn't one.
+	 */
 	public static Optional<SignatureImage> paper(String dataUrl) {
 		String base64;
+		if (dataUrl != null && dataUrl.startsWith(PDF)) {
+			return pdf(dataUrl.substring(PDF.length()));
+		}
 		if (dataUrl != null && dataUrl.startsWith(PNG)) {
 			base64 = dataUrl.substring(PNG.length());
 		}
@@ -65,6 +81,29 @@ public record SignatureImage(byte[] bytes, String contentType) {
 		}
 		return read(base64, MAX_PAPER_BYTES).map(SignatureImage::onWhite)
 			.flatMap(image -> encode(image, "jpeg", "image/jpeg"));
+	}
+
+	private static Optional<SignatureImage> pdf(String base64) {
+		if (base64.length() > MAX_PDF_BYTES / 3 * 4 + 4) {
+			return Optional.empty();
+		}
+		byte[] bytes;
+		try {
+			bytes = Base64.getDecoder().decode(base64);
+		}
+		catch (IllegalArgumentException ex) {
+			return Optional.empty();
+		}
+		try (PDDocument pdf = Loader.loadPDF(bytes)) {
+			int pages = pdf.getNumberOfPages();
+			if (pages < 1 || pages > MAX_PDF_PAGES || pdf.isEncrypted()) {
+				return Optional.empty();
+			}
+		}
+		catch (IOException | RuntimeException ex) {
+			return Optional.empty(); // not a PDF, or a damaged one
+		}
+		return Optional.of(new SignatureImage(bytes, "application/pdf"));
 	}
 
 	private static Optional<BufferedImage> read(String base64, int maxBytes) {

@@ -59,17 +59,17 @@ class StaffAlertsTest {
 			.content("""
 					{"plan":"family","title":"Mr","firstName":"Thabo","lastName":"Mokoena",
 					 "idNumber":"8501015800088","dateOfBirth":"1985-01-01","gender":"male","maritalStatus":"married",
-					 "phone":"082 123 4567","altPhone":"","email":"","address":"12 Oak Street","city":"Soweto",
+					 "phone":"082 123 4567","altPhone":"","email":"thabo@example.com","address":"12 Oak Street","city":"Soweto",
 					 "province":"Gauteng","postalCode":"1804","dependants":[],
 					 "beneficiary":{"firstName":"Lerato","lastName":"Mokoena","idNumber":"8703030800081",
 					                "relationship":"Wife","phone":"083 555 1234"},
-					 "paymentMethod":"DEBIT_ORDER","debitDay":"25","consent":true,"declaration":true,"signature":"%s","website":""}"""
+					 "paymentMethod":"DEBIT_ORDER","debitDay":"25","benefitOption":"CASH_BENEFIT","consent":true,"declaration":true,"signature":"%s","website":""}"""
 				.formatted(TestSignatures.DRAWN)))
 			.andExpect(status().isCreated());
 
 		SimpleMailMessage mail = sentMail();
 		assertThat(mail.getSubject()).startsWith("New application AF-").endsWith(": Thabo Mokoena");
-		assertThat(mail.getText()).contains("Family Plan (R185 per month)")
+		assertThat(mail.getText()).contains("Family Plan (R70 per month)")
 			.contains("https://www.example.co.za/admin/applications?q=AF-")
 			.doesNotContain("8501015800088");
 	}

@@ -6,6 +6,7 @@ import java.util.List;
 
 import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.ApplicationStatus;
+import za.co.astutefunerals.domain.BenefitOption;
 import za.co.astutefunerals.domain.PaymentMethod;
 import za.co.astutefunerals.domain.Relationship;
 import za.co.astutefunerals.domain.SignatureType;
@@ -43,7 +44,8 @@ public final class ApplicationViews {
 			int monthlyPremium, String title, String firstName, String lastName, String idNumber,
 			LocalDate dateOfBirth, String gender, String maritalStatus, String phone, String altPhone, String email,
 			String address, String city, String province, String postalCode, List<DependantView> dependants,
-			BeneficiaryView beneficiary, PaymentMethod paymentMethod, String debitDay, ApplicationStatus status,
+			BeneficiaryView beneficiary, PaymentMethod paymentMethod, String debitDay, BenefitOption benefitOption,
+			ApplicationStatus status,
 			String notes, ApplicationSource source, String capturedBy, String lastUpdatedBy, Instant createdAt,
 			Instant updatedAt, SignatureType signatureType, String signedName, Instant signedAt, String signedIp,
 			String signedDevice, String signatureRecordedBy) {
@@ -61,7 +63,7 @@ public final class ApplicationViews {
 						.toList(),
 					new BeneficiaryView(b.getFirstName(), b.getLastName(), b.getIdNumber(), b.getRelationship(),
 							b.getPhone()),
-					a.getPaymentMethod(), a.getDebitDay(), a.getStatus(), a.getNotes(), a.getSource(),
+					a.getPaymentMethod(), a.getDebitDay(), a.getBenefitOption(), a.getStatus(), a.getNotes(), a.getSource(),
 					a.getCapturedBy(), a.getLastUpdatedBy(), a.getCreatedAt(), a.getUpdatedAt(), a.getSignatureType(),
 					a.getSignedName(), a.getSignedAt(), a.getSignedIp(), a.getSignedDevice(),
 					a.getSignatureRecordedBy());

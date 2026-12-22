@@ -21,6 +21,7 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.ApplicationStatus;
+import za.co.astutefunerals.domain.BenefitOption;
 import za.co.astutefunerals.domain.PaymentMethod;
 import za.co.astutefunerals.domain.SignatureType;
 
@@ -104,6 +105,11 @@ public class PolicyApplication {
 	@Column(length = 5)
 	private String debitDay;
 
+	/** Burial service or cash benefit (null on applications made before the choice existed). */
+	@Enumerated(EnumType.STRING)
+	@Column(length = 20)
+	private BenefitOption benefitOption;
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
 	private ApplicationStatus status = ApplicationStatus.NEW;
@@ -181,6 +187,10 @@ public class PolicyApplication {
 		this.beneficiary = beneficiary;
 		this.paymentMethod = paymentMethod;
 		this.debitDay = debitDay;
+	}
+
+	void chooseBenefit(BenefitOption benefitOption) {
+		this.benefitOption = benefitOption;
 	}
 
 	record PlanSnapshot(String id, String name, int cover, int premium) {
@@ -305,6 +315,10 @@ public class PolicyApplication {
 
 	public Beneficiary getBeneficiary() {
 		return beneficiary;
+	}
+
+	public BenefitOption getBenefitOption() {
+		return benefitOption;
 	}
 
 	public PaymentMethod getPaymentMethod() {

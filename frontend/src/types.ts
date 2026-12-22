@@ -73,12 +73,10 @@ export interface ApplicationInput {
   beneficiary: BeneficiaryInput;
   paymentMethod: string;
   debitDay: string;
+  /** BURIAL_SERVICE or CASH_BENEFIT, or '' until one is ticked. */
+  benefitOption: string;
   consent: boolean;
   declaration: boolean;
-  /** The applicant's signature as a PNG data URL, or '' while unsigned. Never kept in the saved draft. */
-  signature: string;
-  /** Staff capture only: the client is not present and will sign later. Not sent to the server. */
-  signatureLater: boolean;
   /** Honeypot - must stay empty. */
   website: string;
 }
@@ -117,6 +115,8 @@ export interface ApplicationDetail extends ApplicationSummary {
   beneficiary: BeneficiaryInput;
   paymentMethod: string;
   debitDay: string;
+  /** Null on applications made before the choice existed. */
+  benefitOption: 'BURIAL_SERVICE' | 'CASH_BENEFIT' | null;
   notes: string;
   capturedBy: string | null;
   lastUpdatedBy: string | null;

@@ -31,9 +31,9 @@ class SignatureFlowTest {
 
 	private static ApplicationRequest request(String firstName, String signature) {
 		return new ApplicationRequest("single", "Mr", firstName, "Mokoena", "8501015800088", "1985-01-01", "male",
-				"married", "082 123 4567", "", "", "12 Oak Street", "Soweto", "Gauteng", "1804", List.of(),
+				"married", "082 123 4567", "", "thabo@example.com", "12 Oak Street", "Soweto", "Gauteng", "1804", List.of(),
 				new BeneficiaryRequest("Lerato", "Mokoena", "8703030800081", "Wife", "083 555 1234"), "DEBIT_ORDER", "25",
-				true, true, signature, null);
+				"BURIAL_SERVICE", true, true, signature, null);
 	}
 
 	private Detail find(String reference) {

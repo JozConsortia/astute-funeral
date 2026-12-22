@@ -19,6 +19,7 @@ import za.co.astutefunerals.applications.ApplicationViews.DependantView;
 import za.co.astutefunerals.applications.ApplicationViews.Detail;
 import za.co.astutefunerals.domain.ApplicationSource;
 import za.co.astutefunerals.domain.ApplicationStatus;
+import za.co.astutefunerals.domain.BenefitOption;
 import za.co.astutefunerals.domain.PaymentMethod;
 import za.co.astutefunerals.domain.Relationship;
 
@@ -30,7 +31,7 @@ class ExcelExporterTest {
 				"12 Oak Street", "Soweto", "Gauteng", "0183",
 				List.of(new DependantView(Relationship.SPOUSE, "Lerato", "Mokoena", "8703030800081", null)),
 				new BeneficiaryView("Lerato", "Mokoena", "8703030800081", "Wife", "0835551234"),
-				PaymentMethod.DEBIT_ORDER, "25", ApplicationStatus.NEW, notes, ApplicationSource.WEBSITE, null, null,
+				PaymentMethod.DEBIT_ORDER, "25", BenefitOption.CASH_BENEFIT, ApplicationStatus.NEW, notes, ApplicationSource.WEBSITE, null, null,
 				Instant.parse("2026-10-25T10:00:00Z"), Instant.parse("2026-10-25T10:00:00Z"), null, null, null, null, null,
 				null);
 	}

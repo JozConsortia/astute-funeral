@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { FormAlert } from '../components/Field';
 import { Icon } from '../components/Icon';
 import { SignaturePad } from '../components/SignaturePad';
+import { BENEFIT_OPTIONS } from '../lib/benefit';
 import { capitalise, formatBirthDate, formatDateTime, labelOf, money, telLink, whatsappNumber } from '../lib/format';
 import type { ApplicationDetail, Meta, SignatureType, Status } from '../types';
 import { Modal } from './Modal';
@@ -146,6 +147,18 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
                   ['Plan', app.planName],
                   ['Cover amount', money(app.coverAmount)],
                   ['Monthly premium', money(app.monthlyPremium)],
+                  [
+                    'Pays out as',
+                    <span className="tick-marks">
+                      {BENEFIT_OPTIONS.map((o) => (
+                        <span key={o.value} className={app.benefitOption === o.value ? 'is-ticked' : ''}>
+                          <span className="tick-marks__box" aria-hidden="true">{app.benefitOption === o.value ? '\u2713' : ''}</span>
+                          {o.label}
+                          {app.benefitOption === o.value && <span className="sr-only"> (ticked)</span>}
+                        </span>
+                      ))}
+                    </span>,
+                  ],
                   ['Payment method', labelOf(meta.paymentMethods, app.paymentMethod)],
                   ['Deduction date', app.debitDay && labelOf(meta.debitDays, app.debitDay)],
                 ]}
@@ -233,6 +246,7 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
         <div className="modal__actions">
           <button className="btn btn--danger btn--sm" type="button" onClick={remove} disabled={!app}>Delete</button>
           <button className="btn btn--ghost btn--sm" type="button" onClick={() => window.print()} disabled={!app}>Print</button>
+          {app && <a className="btn btn--ghost btn--sm" href={pdfLink(app)} download>Download PDF</a>}
           <button className="btn btn--gold btn--sm" type="submit" disabled={!app || saving}>
             {saving ? 'Saving…' : 'Save changes'}
           </button>
@@ -254,18 +268,25 @@ export function ApplicationDetailModal({ id, meta, onClose, onChanged, onError }
   );
 }
 
+const pdfLink = (app: ApplicationDetail) => `/api/admin/applications/${app.id}/application.pdf`;
+
 function SignatureSection({ app, onAdd }: { app: ApplicationDetail; onAdd: (type: SignatureType) => void }) {
   if (!app.signatureType) {
     return (
       <Section title="Signature">
         <div className="signature-missing">
           <p>
-            <strong>Signature outstanding.</strong> Ask the client to sign on this device, or upload a photo or scan of the
-            paper form they signed.
+            <strong>Signature outstanding.</strong> Download the application and send it to the applicant
+            {app.email && <> at <a href={`mailto:${app.email}`}>{app.email}</a></>} to sign by hand. When it comes back,
+            upload the signed application.
           </p>
           <div className="signature-missing__actions">
-            <button className="btn btn--gold btn--sm" type="button" onClick={() => onAdd('DRAWN')}>Sign now</button>
-            <button className="btn btn--ghost btn--sm" type="button" onClick={() => onAdd('PAPER')}>Upload signed page</button>
+            <a className="btn btn--gold btn--sm" href={pdfLink(app)} download>
+              <Icon name="file" /> Download application
+            </a>
+            <button className="btn btn--ghost btn--sm" type="button" onClick={() => onAdd('PAPER')}>
+              <Icon name="send" /> Upload signed application
+            </button>
           </div>
         </div>
         {/* On paper, leave a line to sign by hand. */}
@@ -286,13 +307,7 @@ function SignatureSection({ app, onAdd }: { app: ApplicationDetail; onAdd: (type
 
   return (
     <Section title="Signature">
-      <figure className={`signature-view${app.signatureType === 'PAPER' ? ' signature-view--paper' : ''}`}>
-        <img
-          src={`/api/admin/applications/${app.id}/signature?v=${encodeURIComponent(app.signedAt ?? '')}`}
-          alt={`Signature of ${app.signedName ?? `${app.firstName} ${app.lastName}`}`}
-        />
-        <figcaption>{app.signedName}</figcaption>
-      </figure>
+      <SignedCopy app={app} />
       <Details
         rows={[
           ['How', how],
@@ -303,6 +318,40 @@ function SignatureSection({ app, onAdd }: { app: ApplicationDetail; onAdd: (type
       />
     </Section>
   );
+}
+
+/** The signature image, or for a signed application uploaded as a PDF, a link to open it. */
+function SignedCopy({ app }: { app: ApplicationDetail }) {
+  const [isPdf, setIsPdf] = useState(false);
+  const src = `/api/admin/applications/${app.id}/signature?v=${encodeURIComponent(app.signedAt ?? '')}`;
+  if (isPdf) {
+    return (
+      <div className="signed-pdf">
+        <Icon name="file" />
+        <span>Signed application (PDF)</span>
+        <a className="btn btn--ghost btn--sm" href={src} target="_blank" rel="noopener">Open</a>
+      </div>
+    );
+  }
+  return (
+    <figure className={`signature-view${app.signatureType === 'PAPER' ? ' signature-view--paper' : ''}`}>
+      {/* A PDF can't be shown as an image: the error switches to the link above. */}
+      <img src={src} alt={`Signature of ${app.signedName ?? `${app.firstName} ${app.lastName}`}`} onError={() => setIsPdf(true)} />
+      <figcaption>
+        {app.signedName}
+        {app.signatureType === 'PAPER' && <> · <a href={src} target="_blank" rel="noopener">Open full size</a></>}
+      </figcaption>
+    </figure>
+  );
+}
+
+function readDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read that file.'));
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsDataURL(file);
+  });
 }
 
 /** Reads a photo, shrinks it to at most 1800 px on its longest side and returns it as a JPEG data URL. */
@@ -333,6 +382,7 @@ function shrinkPhoto(file: File): Promise<string> {
 
 function AddSignature({ app, type, onClose, onSaved }: { app: ApplicationDetail; type: SignatureType; onClose: () => void; onSaved: () => void }) {
   const [image, setImage] = useState('');
+  const [fileName, setFileName] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const name = `${app.firstName} ${app.lastName}`;
@@ -342,8 +392,14 @@ function AddSignature({ app, type, onClose, onSaved }: { app: ApplicationDetail;
     setError('');
     setImage('');
     if (!file) return;
+    setFileName(file.name);
     try {
-      setImage(await shrinkPhoto(file));
+      if (file.type === 'application/pdf') {
+        if (file.size > 8_000_000) throw new Error('That PDF is larger than 8 MB. Scan it at a lower quality and try again.');
+        setImage(await readDataUrl(file));
+      } else {
+        setImage(await shrinkPhoto(file));
+      }
     } catch (err) {
       setError((err as Error).message);
     }
@@ -351,7 +407,7 @@ function AddSignature({ app, type, onClose, onSaved }: { app: ApplicationDetail;
 
   async function save() {
     if (!image) {
-      setError(type === 'DRAWN' ? 'Ask the client to sign in the box first.' : 'Choose a photo of the signed page first.');
+      setError(type === 'DRAWN' ? 'Ask the client to sign in the box first.' : 'Choose the signed application first.');
       return;
     }
     setSaving(true);
@@ -367,14 +423,14 @@ function AddSignature({ app, type, onClose, onSaved }: { app: ApplicationDetail;
 
   return (
     <Modal
-      title={type === 'DRAWN' ? 'Sign now' : 'Upload signed page'}
+      title={type === 'DRAWN' ? 'Sign now' : 'Upload signed application'}
       subtitle={`${app.reference} · ${name}`}
       onClose={onClose}
       footer={
         <>
           <button className="btn btn--ghost btn--sm" type="button" onClick={onClose}>Cancel</button>
           <button className="btn btn--gold btn--sm" type="button" onClick={save} disabled={saving}>
-            {saving ? 'Saving…' : 'Save signature'}
+            {saving ? 'Saving…' : type === 'DRAWN' ? 'Save signature' : 'Upload'}
           </button>
         </>
       }
@@ -391,14 +447,18 @@ function AddSignature({ app, type, onClose, onSaved }: { app: ApplicationDetail;
       ) : (
         <>
           <p className="muted">
-            Take a clear photo or scan of the page <strong>{name}</strong> signed by hand. It is kept with the application
-            and printed with it.
+            Choose the application <strong>{name}</strong> signed by hand: a PDF scan, or a clear photo of the signed page.
+            It is kept with the application.
           </p>
           <div className="field">
-            <label htmlFor="sig-file">Photo or scan of the signed page</label>
-            <input id="sig-file" type="file" accept="image/jpeg,image/png" onChange={choose} />
+            <label htmlFor="sig-file">Signed application (PDF, JPEG or PNG)</label>
+            <input id="sig-file" type="file" accept="application/pdf,image/jpeg,image/png" onChange={choose} />
           </div>
-          {image && <img className="signature-upload-preview" src={image} alt="The signed page you chose" />}
+          {image.startsWith('data:application/pdf') ? (
+            <p className="signed-pdf"><Icon name="file" /> <span>{fileName}</span></p>
+          ) : (
+            image && <img className="signature-upload-preview" src={image} alt="The signed page you chose" />
+          )}
         </>
       )}
     </Modal>
