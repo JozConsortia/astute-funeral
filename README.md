@@ -12,6 +12,18 @@ answer messages and run the team from one secure admin dashboard.
 
 ---
 
+## Live site
+
+| | Address |
+|---|---|
+| **Website** | https://astute-funerals.onrender.com |
+| **Admin dashboard** | https://astute-funerals.onrender.com/admin |
+
+Hosted on **Render** (Docker, Frankfurt) with the database on **Supabase** (PostgreSQL). Every push to `main`
+redeploys the site automatically. See [Deploying on Render and Supabase](#deploying-on-render-and-supabase).
+
+---
+
 ## Documentation
 
 | Guide | For |
@@ -33,6 +45,7 @@ answer messages and run the team from one secure admin dashboard.
 - [Project structure](#project-structure)
 - [Configuration](#configuration)
 - [Deploying to production](#deploying-to-production)
+  - [Deploying on Render and Supabase](#deploying-on-render-and-supabase)
 - [Admin guide](#admin-guide)
 - [Security and privacy](#security-and-privacy)
 - [API reference](#api-reference)
@@ -49,9 +62,9 @@ Black-and-gold branding on a clean white page, built to be simple for grieving f
 
 | Page | What visitors can do |
 |---|---|
-| **Home** `/` | Choose between **"Someone has passed away"** (24/7 call button and a step-by-step "what to do next" guide) and **"Plan ahead for my family"** (plans at a glance). Ask for a call back with just a name and number. |
+| **Home** `/` | Two clear choices, side by side: **Opt for a burial service** (we and our partners arrange the whole funeral; 24/7 call button and a step-by-step "what to do next" guide) **or** **Opt for a cash benefit** (a cash payout for the family, plans from R50 a month). Ask for a call back with just a name and number. |
 | **Get covered** `/get-covered` | Compare the Single, Family and Extended Family plans, see how cover works, read the FAQ. |
-| **Apply** `/apply` | A four-step online application: plan → main member → family and beneficiary → confirm. `/apply?plan=family` preselects a plan. An SA ID number fills in the date of birth and gender, a mistyped ID is flagged at once, answers survive a page refresh, and the last step shows everything with **Change** links. Address suggestions as you type (see [Address suggestions](#address-suggestions)). After submitting: copy the reference or send it by WhatsApp. |
+| **Apply** `/apply` | A four-step online application: plan → main member → family and beneficiary → confirm. `/apply?plan=family` preselects a plan. The applicant ticks **Burial service** or **Cash benefit**, and an **email address is required**. The signature box is left **blank**: the applicant signs the printed application by hand (see [Signing by hand](#signing-by-hand)). An SA ID number fills in the date of birth and gender, a mistyped ID is flagged at once, answers survive a page refresh, and the last step shows everything with **Change** links. Address suggestions as you type (see [Address suggestions](#address-suggestions)). After submitting: copy the reference or send it by WhatsApp. |
 | **About** `/about` | Mission, values and the benefits a policy can pay for. |
 | **Contact** `/contact` | One-tap tiles to call, WhatsApp, email or get directions, plus a pop-up message form. |
 | **Privacy notice** `/privacy` | How personal information is collected, used and protected (POPIA). Linked from the footer and every form. |
@@ -65,11 +78,24 @@ number.
 | Section | Purpose |
 |---|---|
 | **Overview** | Eight equal tiles (total, new, in review, approved, declined, this month, approved premiums, messages awaiting reply). Each tile opens the matching filtered list. |
-| **Applications** | Search and filter by status, plan and date; open, review, approve, decline or delete; **Print** on a logo letterhead; **Export to Excel**. |
+| **Applications** | Search and filter by status, plan and date; open, review, approve, decline or delete; **Download application** as a PDF and **Upload signed application** (PDF or photo); **Print** on a logo letterhead; **Export to Excel**. |
 | **Capture applicant** | Staff fill in the same application form for walk-in or telephone clients. |
 | **Messages** | Contact-form messages and call-back requests, with quick-reply templates and replies by email, WhatsApp or phone. |
 | **Users** *(super admins)* | Add team members, change roles, reset passwords, deactivate or delete accounts. |
 | **My account** | Update your name and email, and change your password. |
+
+### Signing by hand
+
+Applications are signed on paper, not on screen:
+
+1. The applicant (or a staff member capturing them) completes the form and ticks **Burial service** or **Cash
+   benefit**. The signature box stays blank.
+2. In **Applications**, staff open it and choose **Download application**: a PDF with the letterhead, every detail,
+   the ticked benefit option, the declaration and a blank signature block (*Signature of main member*, *Date*,
+   *Full name*, *Place signed*).
+3. Staff email the PDF to the applicant, who signs it by hand and sends it back.
+4. Staff choose **Upload signed application** and upload the signed copy as a PDF (up to 8 MB) or a photo. Until
+   then the application shows **Signature outstanding**.
 
 ---
 
@@ -78,7 +104,7 @@ number.
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, React Router 7. Plain CSS with design tokens, no UI framework. |
-| Backend | Spring Boot 4 (Java 21), Spring Security, Spring Data JPA / Hibernate, Spring Mail, Apache POI (Excel). |
+| Backend | Spring Boot 4 (Java 21), Spring Security, Spring Data JPA / Hibernate, Spring Mail, Apache POI (Excel), Apache PDFBox (application PDFs). |
 | Database | H2 file database by default (no database server to install). PostgreSQL or Supabase in production. |
 | Build | Maven Wrapper (no Maven install needed) and npm. In production one jar serves the website and the API. |
 
@@ -269,6 +295,40 @@ The profile ([application-supabase.yml](backend/src/main/resources/application-s
 pool and stores all tables in their own `astute` schema. **Do not move them to `public`:** Supabase publishes the
 `public` schema through its REST API, which would expose applicants' personal information. Use the session pooler
 (port 5432), not the transaction pooler (port 6543).
+
+### Deploying on Render and Supabase
+
+This is how the live site runs. The repository has a [`Dockerfile`](Dockerfile) and a Render Blueprint
+([`render.yaml`](render.yaml)) that create one web service serving the website, the admin dashboard and the API.
+
+1. **Supabase:** create a project. Under **Connect → Session pooler**, note the host, the user
+   (`postgres.<project-ref>`) and your database password.
+2. **Render:** **New → Blueprint**, pick this repository, then fill in:
+
+   | Setting | Value |
+   |---|---|
+   | `DB_URL` | `jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require` |
+   | `DB_USERNAME` | `postgres.<project-ref>` |
+   | `DB_PASSWORD` | the Supabase database password |
+   | `ADMIN_PASSWORD` | password for the first `admin` login (change it at first sign-in) |
+   | `SITE_URL`, `VITE_SITE_URL` | the public address, e.g. `https://astute-funerals.onrender.com` |
+
+   `SPRING_PROFILES_ACTIVE=supabase` and `COOKIE_SECURE=true` are already set by the Blueprint.
+3. Wait for **Live**, sign in at `/admin` and add your team under **Users**.
+
+Things that commonly go wrong:
+
+- **"The connection attempt failed" (SQLState 08001):** `DB_URL` uses the *Direct connection* host
+  (`db.<ref>.supabase.co`). That host is IPv6-only and Render cannot reach it. Use the **Session pooler** host.
+- `DB_URL` must start with `jdbc:postgresql://` and must not contain the username or password: those go in
+  `DB_USERNAME` and `DB_PASSWORD`.
+- **"Tenant or user not found":** the username is missing the `.<project-ref>` part, or the `aws-0`/`aws-1` host does
+  not match the one Supabase shows.
+
+Optional, in Render → **Environment**: email alerts (`SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`,
+`SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_ALERTS_TO`) and a custom domain
+(**Settings → Custom Domains**, then update `SITE_URL` and `VITE_SITE_URL`). Upgrade Supabase to Pro for daily backups
+before real client data comes in. More detail: [docs/deployment.md](docs/deployment.md).
 
 ---
 

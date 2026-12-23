@@ -74,21 +74,26 @@ At the bottom:
 - **Status**: New → In review → Approved or Declined.
 - **Internal notes**: only staff see these, for example *"Called client, debit order set up for the 25th"*.
 - **Save changes**: saves the status and notes, and records your name and the time.
+- **Download PDF**: downloads the application as a PDF, ready to email to the applicant for signing.
 - **Print**: prints the application on a letterhead with the logo and business details, with the signature. An
   unsigned application prints with a blank line for the client to sign by hand.
 - **Delete**: removes the application permanently. This cannot be undone.
 
 ### Signatures
 
-Every application needs the applicant's signature. Online applicants sign on screen with a finger or mouse before
-they can submit. The **Signature** section of an application shows the signature, how and when it was given, and the
-IP address and device it came from, which is the evidence if a signature is ever questioned.
+Every application is signed **by hand**. The signature box on the form is left blank, so every new application
+starts as **Signature outstanding**. Each application also shows whether the applicant chose a **Burial service** or a
+**Cash benefit**.
 
-If it says **Signature outstanding** (a telephone application):
+To get it signed:
 
-- **Sign now**: when the client is with you, hand them the device and they sign in the box.
-- **Upload signed page**: print the application, have the client sign it by hand, then take a clear photo or scan of
-  the signed page and upload it (JPEG or PNG).
+1. **Download application**: downloads a PDF of the application with a blank signature block. The applicant's email
+   address (required on every application) is shown next to the button.
+2. Email the PDF to the applicant. They check it, sign and date it, and send it back.
+3. **Upload signed application**: upload the signed copy as a PDF (up to 8 MB), or a clear photo or scan (JPEG or
+   PNG). A PDF then shows as **Signed application (PDF)** with an **Open** button.
+
+The **Signature** section then shows who uploaded it and when.
 
 Once saved, a signature cannot be changed or replaced. If one was recorded by mistake, delete the application and
 capture it again.
@@ -101,7 +106,7 @@ It is the quickest way to find their application.
 
 ## Capturing an applicant
 
-Use **Capture applicant** (or **+ New applicant** at the top) for walk-in and telephone clients. It is the same
+Use **Capture applicant** in the menu for walk-in and telephone clients. It is the same
 four-step form applicants use online:
 
 1. **Plan**
